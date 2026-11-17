@@ -129,6 +129,7 @@ Maintainer-Name: AEGC Editorial Team
 Type: ReDIF-Paper
 Provider-Name: Association des Economistes et Gestionnaires du Cameroun
 Provider-Homepage: ${SITE_URL}
+Provider-Institution: RePEc:edi:aegccea
 Description: Working papers series of the AEGC covering economics,
  management and public policy research with a focus on Cameroon
  and sub-Saharan Africa.

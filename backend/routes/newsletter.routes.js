@@ -26,6 +26,9 @@ router.get("/api/newsletter/me", authMiddleware, async (req, res) => {
       optIn: user.newsletterOptIn,
       answered: user.newsletterOptIn !== null && user.newsletterOptIn !== undefined,
       answeredAt: user.newsletterOptInAt,
+      // Le bandeau ne s'adresse qu'aux comptes normaux, pas à l'équipe
+      // (admin, dev, gestionnaire).
+      eligible: (req.user.role || "user") === "user",
     });
   } catch (error) {
     console.error("Erreur consentement:", error);
@@ -45,7 +48,9 @@ router.patch("/api/newsletter/me", authMiddleware, async (req, res) => {
     // consentement, elle doit refléter la dernière volonté exprimée.
     user.newsletterOptInAt = new Date();
     ensureToken(user);
-    await user.save();
+    // Sans revalidation : les anciens comptes n'ont pas tous les champs
+    // aujourd'hui requis, et save() refuserait d'enregistrer le choix.
+    await user.save({ validateBeforeSave: false });
 
     res.json({
       success: true,
@@ -69,7 +74,7 @@ router.get("/api/newsletter/unsubscribe/:token", async (req, res) => {
     if (user) {
       user.newsletterOptIn = false;
       user.newsletterOptInAt = new Date();
-      await user.save();
+      await user.save({ validateBeforeSave: false });
       return res.json({ success: true, message: "Vous êtes désinscrit des actualités de l'AEGC" });
     }
 

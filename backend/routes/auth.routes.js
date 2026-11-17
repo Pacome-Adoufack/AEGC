@@ -4,8 +4,58 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { Resend } from "resend";
 import User from "../models/User.js";
+import authMiddleware from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
+
+// Champs du profil que la personne peut modifier elle-même. Le courriel, le
+// rôle et le mot de passe n'en font pas partie.
+const EDITABLE_PROFILE_FIELDS = [
+  "name",
+  "firstName",
+  "gender",
+  "telefonNummer",
+  "country",
+  "city",
+  "university",
+];
+
+// Mise à jour du profil par son propriétaire.
+// findByIdAndUpdate et non user.save() : save() revaliderait tout le document
+// et échouerait pour les anciens comptes dont un champ est aujourd'hui requis.
+router.put("/api/user/profile", authMiddleware, async (req, res) => {
+  const updates = {};
+  for (const field of EDITABLE_PROFILE_FIELDS) {
+    const value = req.body[field];
+    if (typeof value !== "string" || !value.trim()) {
+      return res.status(400).json({ error: `Champ requis : ${field}` });
+    }
+    updates[field] = value.trim();
+  }
+
+  try {
+    const user = await User.findByIdAndUpdate(req.user.id, { $set: updates }, { new: true });
+    if (!user) return res.status(404).json({ error: "Utilisateur non trouvé" });
+
+    res.json({
+      message: "Profil mis à jour",
+      user: {
+        id: user._id,
+        name: user.name,
+        firstName: user.firstName,
+        email: user.email,
+        country: user.country,
+        city: user.city,
+        telefonNummer: user.telefonNummer,
+        gender: user.gender,
+        university: user.university,
+        role: user.role || "user",
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
 // Register - Inscription publique (crée un USER par défaut)
 router.post("/register", async (req, res) => {
@@ -132,7 +182,9 @@ router.post("/forgot-password", async (req, res) => {
     const resetPasswordExpires = Date.now() + 1000 * 60 * 60 * 24; // 24h
     user.resetPasswordToken = resetPasswordToken;
     user.resetPasswordExpires = resetPasswordExpires;
-    await user.save();
+    // Sans revalidation : un ancien compte aurait un champ aujourd'hui requis
+    // manquant, et save() refuserait d'enregistrer le jeton.
+    await user.save({ validateBeforeSave: false });
 
     // Initialiser Resend ici pour éviter les problèmes de chargement .env
     const resend = new Resend(process.env.RESEND_API);
@@ -198,7 +250,7 @@ router.post("/reset-password/:token", async (req, res) => {
     user.password = await bcrypt.hash(password, 10);
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
-    await user.save();
+    await user.save({ validateBeforeSave: false });
     res.status(200).json({ message: "Mot de passe réinitialisé avec succès" });
   } catch (error) {
     console.error("Erreur:", error);

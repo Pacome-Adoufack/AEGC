@@ -16,6 +16,11 @@ router.post("/subscribe", async (req, res) => {
     await newSubscribe.save();
     res.status(201).json({ message: "Abonnement réussi!" });
   } catch (error) {
+    // Adresse déjà inscrite (index unique) : le résultat voulu est atteint,
+    // on répond comme pour un nouvel abonnement.
+    if (error.code === 11000) {
+      return res.status(200).json({ message: "Abonnement réussi!" });
+    }
     console.error(error);
     res.status(500).json({ error: "Erreur lors de l'abonnement." });
   }

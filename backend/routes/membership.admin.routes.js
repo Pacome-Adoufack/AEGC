@@ -209,9 +209,12 @@ router.post("/memberships/activate", authMiddleware, requireRole(["admin", "dev"
 
     await membership.save();
 
-    user.membershipStatus = "active";
-    user.currentMembership = membership._id;
-    await user.save();
+    // Pas de user.save() : il relancerait la validation de tout le profil et
+    // échouerait pour les anciens comptes dont des champs sont aujourd'hui requis.
+    await User.findByIdAndUpdate(user._id, {
+      membershipStatus: "active",
+      currentMembership: membership._id,
+    });
 
     const populatedMembership = await Membership.findById(membership._id)
       .populate("user", "firstName name email membershipStatus")

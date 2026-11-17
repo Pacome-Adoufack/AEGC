@@ -4,7 +4,6 @@ import mongoose from "mongoose";
 import { config } from "./config/env.js";
 import path from "path";
 
-// Import des routes (après le chargement de la config)
 import authRoutes from "./routes/auth.routes.js";
 import devRoutes from "./routes/dev.routes.js";
 import activityRoutes from "./routes/activity.routes.js";
@@ -25,6 +24,9 @@ import repecRoutes from "./routes/repec.routes.js";
 import galleryRoutes from "./routes/gallery.routes.js";
 import awardRoutes from "./routes/award.routes.js";
 import newsletterRoutes from "./routes/newsletter.routes.js";
+import fellowshipRoutes from "./routes/fellowship.routes.js";
+import fellowshipAdminRoutes from "./routes/fellowship.admin.routes.js";
+import avatarRoutes from "./routes/avatar.routes.js";
 
 const app = express();
 const isProduction = process.env.NODE_ENV === "production";
@@ -32,7 +34,10 @@ const isProduction = process.env.NODE_ENV === "production";
 app.use(cors());
 app.use(express.json());
 
-// Servir les fichiers uploadés (preuves, formulaires)
+// Dossiers privés : servis uniquement par leurs routes authentifiées, jamais en
+// accès direct (photos de profil, dossiers de candidature).
+app.use(["/uploads/avatars", "/uploads/fellowship"], (req, res) => res.status(404).end());
+
 app.use(
   "/uploads",
   express.static(path.join(process.cwd(), "backend", "uploads")),
@@ -64,42 +69,25 @@ const connectDB = async () => {
 
 connectDB();
 
-// ============================================
-// UTILISATION DES ROUTES
-// ============================================
-
-// Routes d'authentification (register, login, forgot-password, reset-password)
 app.use("/", authRoutes);
 
-// Routes DEV (gestion users, stats globales) - /dev/*
 if (!isProduction) {
   app.use("/dev", devRoutes);
 }
 
-// Routes Activities (CRUD) - /api/activities/*
 app.use("/api/activities", activityRoutes);
-
-// Routes Formations (CRUD) - /api/formations/*
 app.use("/api/formations", formationRoutes);
-
-// Routes Réservations (activities + formations) - /reservation/*
 app.use("/reservation", reservationRoutes);
-
-// Routes Membership (cotisations annuelles) - /api/membership/*
 app.use("/api/membership", membershipRoutes);
 
-// Routes Working Papers — public, utilisateur, admin
 app.use("/api", wpPublicRoutes);
 app.use("/api", wpUserRoutes);
 app.use("/api", wpAdminRoutes);
-
-// Routes Comité scientifique - /api/*
 app.use("/api", committeeRoutes);
 
-// Routes RePEC — accès public pour indexation
+// RePEc : public, pour l'indexation
 app.use("/", repecRoutes);
 
-// Routes Admin (domaines séparés)
 app.use("/", faqRoutes);
 app.use("/", mediaRoutes);
 app.use("/", contactRoutes);
@@ -108,11 +96,10 @@ app.use("/", announcementRoutes);
 app.use("/", galleryRoutes);
 app.use("/", awardRoutes);
 app.use("/", newsletterRoutes);
+app.use("/", fellowshipRoutes);
+app.use("/", fellowshipAdminRoutes);
+app.use("/", avatarRoutes);
 app.use("/", membershipAdminRoutes);
-
-// ============================================
-// ROUTE DE TEST
-// ============================================
 
 app.get("/", (req, res) => {
   const payload = {
@@ -191,10 +178,6 @@ app.get("/", (req, res) => {
 
   res.json(payload);
 });
-
-// ============================================
-// DÉMARRAGE DU SERVEUR
-// ============================================
 
 app.listen(3000, "0.0.0.0", () => {
   console.log("🚀 Serveur démarré sur http://0.0.0.0:3000");

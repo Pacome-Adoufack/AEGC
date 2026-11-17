@@ -5,7 +5,6 @@ const userSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
-      unique: true,
       trim: true,
     },
     firstName: {
@@ -62,6 +61,12 @@ const userSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Membership",
       default: null,
+    },
+    // Photo de profil (fichier dans uploads/avatars, servi uniquement au propriétaire).
+    avatar: {
+      storedPath: { type: String },
+      mimetype: { type: String },
+      updatedAt: { type: Date },
     },
     // Consentement à recevoir les actualités de l'association.
     // `null` = la personne n'a jamais répondu : on ne lui écrit pas, et un
