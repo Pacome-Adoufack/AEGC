@@ -1,18 +1,16 @@
 import React, { lazy, Suspense, useState, useEffect } from "react";
 import "./styles/App.css";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { ToastProvider } from "./components/common/Toast.jsx";
 import Header from "./components/common/Header.jsx";
 import Footer from "./components/common/Footer.jsx";
+import { LEGACY_PATHS } from "./data/boardMembers";
 import NewsletterConsentBanner from "./components/common/NewsletterConsentBanner";
 const Unsubscribe = lazy(() => import("./components/pages/Unsubscribe.jsx"));
 
 // Pages
 const Home = lazy(() => import("./components/pages/Home.jsx"));
 const About = lazy(() => import("./components/pages/About.jsx"));
-const Committees = lazy(() => import("./components/pages/Committees.jsx"));
-const Newspaper = lazy(() => import("./components/pages/Newspaper.jsx"));
-const Activity = lazy(() => import("./components/pages/Activity.jsx"));
 const Research = lazy(() => import("./components/pages/Research.jsx"));
 const JournalsView = lazy(() => import("./components/pages/JournalsView.jsx"));
 const Programmation = lazy(() => import("./components/pages/Programmation.jsx"));
@@ -25,7 +23,6 @@ const Ethics = lazy(() => import("./components/pages/Ethics.jsx"));
 const AllAnnouncements = lazy(() => import("./components/pages/AllAnnouncements.jsx"));
 const Faq = lazy(() => import("./components/pages/Faq.jsx"));
 const Development = lazy(() => import("./components/pages/Development.jsx"));
-const SeminarHome = lazy(() => import("./components/pages/SeminarHome.jsx"));
 const Formation = lazy(() => import("./components/pages/Formation.jsx"));
 const FormationsCard = lazy(() => import("./components/pages/FormationsCard.jsx"));
 const Price = lazy(() => import("./components/pages/Price.jsx"));
@@ -69,21 +66,7 @@ const WorkingPaperDetail = lazy(() => import("./components/working-papers/Workin
 const WorkingPapersHistory = lazy(() => import("./components/working-papers/WorkingPapersHistory.jsx"));
 
 // Members
-const President = lazy(() => import("./components/members/President.jsx"));
-const VicePresident = lazy(() => import("./components/members/VicePresident.jsx"));
-const SecretaireGeneral = lazy(() => import("./components/members/SecretaireGeneral.jsx"));
-const Tresorier = lazy(() => import("./components/members/Tresorier.jsx"));
-const ResponsableGrh = lazy(() => import("./components/members/ResponsableGrh.jsx"));
-const RelationExterieure = lazy(() => import("./components/members/RelationExterieure.jsx"));
-const CommunicationOne = lazy(() => import("./components/members/CommunicationOne.jsx"));
-const CommunicationTwo = lazy(() => import("./components/members/CommunicationTwo.jsx"));
-const CommissaireCompte = lazy(() => import("./components/members/CommissaireCompte.jsx"));
-const Projet = lazy(() => import("./components/members/Projet.jsx"));
-const Administrative = lazy(() => import("./components/members/Administrative.jsx"));
-const ConseillerOne = lazy(() => import("./components/members/ConseillerOne.jsx"));
-const ConseillerTwo = lazy(() => import("./components/members/ConseillerTwo.jsx"));
-const CenseurOne = lazy(() => import("./components/members/CenseurOne.jsx"));
-const CenseurTwo = lazy(() => import("./components/members/CenseurTwo.jsx"));
+const MemberProfile = lazy(() => import("./components/pages/MemberProfile.jsx"));
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -105,12 +88,9 @@ function App() {
                 <Route path="/desinscription/:token" element={<Unsubscribe />} />
                 <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} />} />
                 <Route path="/home" element={<Home isLoggedIn={isLoggedIn} />} />
-                <Route path="/newspaper" element={<Newspaper />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/forgotpassword" element={<ForgotPassword />} />
                 <Route path="/passwort-reset/:token" element={<ResetPassword />} />
-                <Route path="/committees" element={<Committees />} />
-                <Route path="/activity" element={<Activity />} />
                 <Route path="/research" element={<Research />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/reservation/:activityId" element={<Reservation />} />
@@ -125,26 +105,14 @@ function App() {
                 <Route path="/seminaire" element={<Seminar />} />
                 <Route path="/picture" element={<Picture />} />
                 <Route path="/organigrame" element={<OrgChart />} />
+                <Route path="/organigrame/:slug" element={<MemberProfile />} />
+                {Object.entries(LEGACY_PATHS).map(([from, slug]) => (
+                  <Route key={from} path={from} element={<Navigate to={`/organigrame/${slug}`} replace />} />
+                ))}
                 <Route path="/ethique" element={<Ethics />} />
                 <Route path="/actualites" element={<AllAnnouncements />} />
                 <Route path="/questionnaire" element={<Faq />} />
-                <Route path="/president" element={<President />} />
-                <Route path="/vice president" element={<VicePresident />} />
-                <Route path="/secretaire general" element={<SecretaireGeneral />} />
-                <Route path="/tresorier" element={<Tresorier />} />
-                <Route path="/responsable GRH" element={<ResponsableGrh />} />
-                <Route path="/relations exterieures" element={<RelationExterieure />} />
-                <Route path="/communication one" element={<CommunicationOne />} />
-                <Route path="/communication two" element={<CommunicationTwo />} />
-                <Route path="/commissaire aux comptes" element={<CommissaireCompte />} />
-                <Route path="/charges des projets" element={<Projet />} />
-                <Route path="/censeur one" element={<CenseurOne />} />
-                <Route path="/censeur two" element={<CenseurTwo />} />
-                <Route path="/responsable des affaires administratives et diplomatiques" element={<Administrative />} />
-                <Route path="/conseiller one" element={<ConseillerOne />} />
-                <Route path="/conseiller two" element={<ConseillerTwo />} />
                 <Route path="/development" element={<Development />} />
-                <Route path="/webinaire" element={<SeminarHome />} />
                 <Route path="/formations" element={<Formation />} />
                 <Route path="/price" element={<Price />} />
                 <Route path="/bourse" element={<BourseModule />} />
@@ -163,6 +131,8 @@ function App() {
                 <Route path="/working-papers/history" element={<WorkingPapersHistory />} />
                 <Route path="/working-papers/:id" element={<WorkingPaperDetail />} />
                 <Route path="/working-papers/:id/submit" element={<SubmissionForm />} />
+                <Route path="/fellowship" element={<Navigate to="/bourse" replace />} />
+                <Route path="/mes-candidatures-aref" element={<Navigate to="/my-submissions" replace />} />
                 <Route path="/my-submissions" element={<MySubmissions />} />
                 <Route path="/my-submissions/:id/resubmit" element={<SubmissionResubmit />} />
                 <Route path="/admin/working-papers" element={<AdminWorkingPapers />} />

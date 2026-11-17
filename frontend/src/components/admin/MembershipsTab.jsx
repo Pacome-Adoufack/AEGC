@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../Url";
 import ConfirmDialog from "../common/ConfirmDialog";
+import Pagination, { usePagination } from "../common/Pagination";
+import "../../styles/DataTable.css";
 
 const USD_TO_EUR = 0.92;
 const USD_TO_XAF = 602;
@@ -16,11 +18,11 @@ const formatDateSafe = (d) => {
 const AMOUNT_OPTIONS = [27, 35, 50, 70, 100];
 
 const METHOD_LABELS = {
-    bank_transfer: '🏦 Virement',
-    orange_money: '🟠 Orange Money',
-    mtn_momo: '🟡 MTN MoMo',
-    manual_form: '📄 Formulaire',
-    email: '📧 Email',
+    bank_transfer: 'Virement',
+    orange_money: 'Orange Money',
+    mtn_momo: 'MTN MoMo',
+    manual_form: 'Formulaire',
+    email: 'Courriel',
 };
 
 // initialTab : liste ouverte au chargement ('pending' depuis le bouton « Valider » de l'accueil admin).
@@ -231,11 +233,11 @@ export default function MembershipsTab({ token, setMessage, setActiveTab, initia
     const historyStatusLabel = (m) => {
         const s = m.submissionStatus;
         const expired = s === 'approved' && m.endDate && new Date(m.endDate) <= new Date();
-        if (expired) return { label: '⚠ Expiré', cls: 'expired' };
-        if (s === 'approved') return { label: '✓ Approuvé', cls: 'approved' };
-        if (s === 'pending') return { label: '⏳ En attente', cls: 'pending' };
-        if (s === 'revoked') return { label: '🛑 Révoqué', cls: 'revoked' };
-        if (s === 'rejected') return { label: '✗ Rejeté', cls: 'rejected' };
+        if (expired) return { label: 'Expirée', cls: 'is-warn' };
+        if (s === 'approved') return { label: 'Approuvée', cls: 'is-on' };
+        if (s === 'pending') return { label: 'En attente', cls: '' };
+        if (s === 'revoked') return { label: 'Révoquée', cls: 'is-off' };
+        if (s === 'rejected') return { label: 'Rejetée', cls: 'is-off' };
         return { label: s, cls: '' };
     };
 
@@ -250,16 +252,20 @@ export default function MembershipsTab({ token, setMessage, setActiveTab, initia
         setShowActivateModal(true);
     };
 
+    const activePager = usePagination(activeMemberships, 15);
+    const pendingPager = usePagination(pendingMemberships, 15);
+    const historyPager = usePagination(historySorted, 15, `${historySearch}|${historyFilter}`);
+
     return (
         <div className="memberships-section">
             <h2>Gestion des Cotisations</h2>
 
             {membershipStats && (
                 <div className="membership-stats-grid">
-                    <div className="stat-card membership-active"><h3>✓ Actifs</h3><div className="stat-number">{membershipStats.active}</div></div>
-                    <div className="stat-card membership-expired"><h3>⚠ Expirés</h3><div className="stat-number">{membershipStats.expired}</div></div>
-                    <div className="stat-card membership-pending"><h3>⏳ En attente</h3><div className="stat-number">{membershipStats.pending}</div></div>
-                    <div className="stat-card membership-total"><h3>💰 Total payé</h3><div className="stat-number">{membershipStats.total}</div></div>
+                    <div className="stat-card membership-active"><h3>Actives</h3><div className="stat-number">{membershipStats.active}</div></div>
+                    <div className="stat-card membership-expired"><h3>Expirées</h3><div className="stat-number">{membershipStats.expired}</div></div>
+                    <div className="stat-card membership-pending"><h3>En attente</h3><div className="stat-number">{membershipStats.pending}</div></div>
+                    <div className="stat-card membership-total"><h3>Total</h3><div className="stat-number">{membershipStats.total}</div></div>
                 </div>
             )}
 
@@ -289,7 +295,7 @@ export default function MembershipsTab({ token, setMessage, setActiveTab, initia
                     </button>
                 </div>
                 <button className="btn-activate" onClick={openActivateModal}>
-                    ➕ Activer
+                    Activer une cotisation
                 </button>
             </div>
 
@@ -299,32 +305,40 @@ export default function MembershipsTab({ token, setMessage, setActiveTab, initia
                     {activeMemberships.length === 0 ? (
                         <p className="empty-state">Aucune cotisation active.</p>
                     ) : (
-                        <table>
+                        <>
+                        <div ref={activePager.topRef} className="dt-wrap">
+                        <table className="dt">
                             <thead>
                                 <tr>
-                                    <th>Membre</th><th>Email</th><th>Montant</th>
-                                    <th>N° Paiement</th><th>Date début</th><th>Date fin</th><th>Méthode</th><th></th>
+                                    <th>Membre</th><th>Montant</th>
+                                    <th>N° Paiement</th><th>Début</th><th>Fin</th><th>Méthode</th><th aria-label="Actions"></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {activeMemberships.map((m) => (
+                                {activePager.pageItems.map((m) => (
                                     <tr key={m._id}>
-                                        <td>{m.user?.firstName} {m.user?.name}</td>
-                                        <td>{m.user?.email}</td>
-                                        <td>{m.amount} {m.currency}</td>
+                                        <td>
+                                            <span className="dt-main">{m.user?.firstName} {m.user?.name}</span>
+                                            <span className="dt-sub">{m.user?.email}</span>
+                                        </td>
+                                        <td className="dt-nowrap">{m.amount} {m.currency}</td>
                                         <td>{m.paymentNumber}</td>
-                                        <td>{formatDateSafe(m.startDate)}</td>
-                                        <td>{formatDateSafe(m.endDate)}</td>
+                                        <td className="dt-nowrap">{formatDateSafe(m.startDate)}</td>
+                                        <td className="dt-nowrap">{formatDateSafe(m.endDate)}</td>
                                         <td>{METHOD_LABELS[m.submissionMethod] || '-'}</td>
                                         <td>
-                                            <button className="btn-revoke" onClick={() => { setSelectedRevoke(m); setShowRevokeConfirm(true); }}>
-                                                🛑 Révoquer
+                                            <button className="dt-link dt-link--danger" onClick={() => { setSelectedRevoke(m); setShowRevokeConfirm(true); }}>
+                                                Révoquer
                                             </button>
                                         </td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
+                        </div>
+                        <Pagination page={activePager.page} pageCount={activePager.pageCount} total={activePager.total}
+                            from={activePager.from} to={activePager.to} onChange={activePager.goTo} unit="cotisations" />
+                        </>
                     )}
                 </div>
             )}
@@ -335,23 +349,27 @@ export default function MembershipsTab({ token, setMessage, setActiveTab, initia
                     {pendingMemberships.length === 0 ? (
                         <p className="empty-state">Aucune soumission en attente.</p>
                     ) : (
-                        <table>
+                        <>
+                        <div ref={pendingPager.topRef} className="dt-wrap">
+                        <table className="dt">
                             <thead>
                                 <tr>
-                                    <th>Membre</th><th>Email</th><th>N° Paiement</th>
-                                    <th>Méthode</th><th>Date</th><th>Actions</th>
+                                    <th>Membre</th><th>N° Paiement</th>
+                                    <th>Méthode</th><th>Date</th><th aria-label="Actions"></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {pendingMemberships.map((m) => (
+                                {pendingPager.pageItems.map((m) => (
                                     <tr key={m._id}>
-                                        <td>{m.user?.firstName} {m.user?.name}</td>
-                                        <td>{m.user?.email}</td>
+                                        <td>
+                                            <span className="dt-main">{m.user?.firstName} {m.user?.name}</span>
+                                            <span className="dt-sub">{m.user?.email}</span>
+                                        </td>
                                         <td>{m.paymentNumber}</td>
                                         <td>{METHOD_LABELS[m.submissionMethod] || m.submissionMethod || '-'}</td>
-                                        <td>{formatDateSafe(m.createdAt)}</td>
-                                        <td className="action-buttons">
-                                            <button className="btn-approve" onClick={() => {
+                                        <td className="dt-nowrap">{formatDateSafe(m.createdAt)}</td>
+                                        <td><div className="dt-actions">
+                                            <button className="dt-link" onClick={() => {
                                                 setSelectedPending(m);
                                                 setApproveYears(1);
                                                 setApproveAmount(m.amount || '');
@@ -360,20 +378,24 @@ export default function MembershipsTab({ token, setMessage, setActiveTab, initia
                                                 setApproveCurrency(m.currency || 'XAF');
                                                 setShowApproveModal(true);
                                             }}>
-                                                ✓ Approuver
+                                                Approuver
                                             </button>
-                                            <button className="btn-reject" onClick={() => {
+                                            <button className="dt-link dt-link--danger" onClick={() => {
                                                 setSelectedPending(m);
                                                 setRejectReason('');
                                                 setShowRejectModal(true);
                                             }}>
-                                                ✗ Rejeter
+                                                Rejeter
                                             </button>
-                                        </td>
+                                        </div></td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
+                        </div>
+                        <Pagination page={pendingPager.page} pageCount={pendingPager.pageCount} total={pendingPager.total}
+                            from={pendingPager.from} to={pendingPager.to} onChange={pendingPager.goTo} unit="soumissions" />
+                        </>
                     )}
                 </div>
             )}
@@ -404,38 +426,47 @@ export default function MembershipsTab({ token, setMessage, setActiveTab, initia
                     {historySorted.length === 0 ? (
                         <p className="empty-state">Aucune entrée.</p>
                     ) : (
-                        <table>
+                        <>
+                        <div ref={historyPager.topRef} className="dt-wrap">
+                        <table className="dt">
                             <thead>
                                 <tr>
-                                    <th>Membre</th><th>Email</th><th>Statut</th><th>Montant</th>
-                                    <th>N° Paiement</th><th>Date soumission</th><th>Date fin</th><th>Notes</th><th></th>
+                                    <th>Membre</th><th>Statut</th><th>Montant</th>
+                                    <th>N° Paiement</th><th>Soumise le</th><th>Fin</th><th>Notes</th><th aria-label="Actions"></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {historySorted.map((m) => {
+                                {historyPager.pageItems.map((m) => {
                                     const { label, cls } = historyStatusLabel(m);
                                     return (
                                         <tr key={m._id}>
-                                            <td>{m.user?.firstName} {m.user?.name}</td>
-                                            <td>{m.user?.email}</td>
-                                            <td><span className={`badge-status ${cls}`}>{label}</span></td>
-                                            <td>{m.amount ? `${m.amount} ${m.currency}` : '-'}</td>
+                                            <td>
+                                                <span className="dt-main">{m.user?.firstName} {m.user?.name}</span>
+                                                <span className="dt-sub">{m.user?.email}</span>
+                                            </td>
+                                            <td><span className={`dt-status ${cls}`}>{label}</span></td>
+                                            <td className="dt-nowrap">{m.amount ? `${m.amount} ${m.currency}` : '-'}</td>
                                             <td>{m.paymentNumber}</td>
-                                            <td>{formatDateSafe(m.createdAt)}</td>
-                                            <td>{m.endDate ? formatDateSafe(m.endDate) : '-'}</td>
-                                            <td className="notes-cell">{m.notes || m.rejectionReason || '-'}</td>
+                                            <td className="dt-nowrap">{formatDateSafe(m.createdAt)}</td>
+                                            <td className="dt-nowrap">{m.endDate ? formatDateSafe(m.endDate) : '-'}</td>
+                                            <td className="dt-muted">{m.notes || m.rejectionReason || '-'}</td>
                                             <td>
                                                 <button
-                                                    className="btn-delete-small"
+                                                    className="dt-link dt-link--danger"
                                                     onClick={() => { setSelectedDelete(m); setShowDeleteConfirm(true); }}
-                                                    title="Supprimer"
-                                                >🗑</button>
+                                                >
+                                                    Supprimer
+                                                </button>
                                             </td>
                                         </tr>
                                     );
                                 })}
                             </tbody>
                         </table>
+                        </div>
+                        <Pagination page={historyPager.page} pageCount={historyPager.pageCount} total={historyPager.total}
+                            from={historyPager.from} to={historyPager.to} onChange={historyPager.goTo} unit="entrées" />
+                        </>
                     )}
                 </div>
             )}

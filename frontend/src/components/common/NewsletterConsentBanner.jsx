@@ -13,6 +13,27 @@ import "../../styles/NewsletterConsent.css";
  *
  * Il ne bloque rien : on peut l'ignorer et continuer à naviguer.
  */
+// « Me demander plus tard » : on retient la date dans ce navigateur et on ne
+// redemande qu'après ce délai. Aucun consentement n'est enregistré côté serveur,
+// donc aucun courriel ne part tant que le membre n'a pas dit oui.
+const SNOOZE_DAYS = 7;
+const snoozeKey = () => {
+    try {
+        const u = JSON.parse(localStorage.getItem("user") || "{}");
+        return `nl-consent-snooze:${u._id || u.id || u.email || "anon"}`;
+    } catch {
+        return "nl-consent-snooze:anon";
+    }
+};
+const isSnoozed = () => {
+    try {
+        const until = Number(localStorage.getItem(snoozeKey()));
+        return until > Date.now();
+    } catch {
+        return false;
+    }
+};
+
 export default function NewsletterConsentBanner() {
     const [visible, setVisible] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -21,7 +42,7 @@ export default function NewsletterConsentBanner() {
     const token = getAuthToken();
 
     useEffect(() => {
-        if (!token) return undefined;
+        if (!token || isSnoozed()) return undefined;
         let cancelled = false;
 
         (async () => {
@@ -33,7 +54,8 @@ export default function NewsletterConsentBanner() {
                 const payload = await res.json();
                 // `answered` vient du serveur : il distingue « a refusé » de
                 // « n'a jamais été sollicité ».
-                if (!cancelled && payload.answered === false) setVisible(true);
+                // `eligible` : le serveur réserve le bandeau aux comptes normaux.
+                if (!cancelled && payload.answered === false && payload.eligible !== false) setVisible(true);
             } catch {
                 // Silencieux : un bandeau d'abonnement ne doit jamais gêner la
                 // navigation si le serveur ne répond pas.
@@ -62,6 +84,15 @@ export default function NewsletterConsentBanner() {
         }
     }, [token]);
 
+    const later = () => {
+        try {
+            localStorage.setItem(snoozeKey(), String(Date.now() + SNOOZE_DAYS * 24 * 3600 * 1000));
+        } catch {
+            // Stockage indisponible : le bandeau reviendra au prochain chargement.
+        }
+        setVisible(false);
+    };
+
     if (!visible) return null;
 
     return (
@@ -75,6 +106,9 @@ export default function NewsletterConsentBanner() {
                         Vous pourrez vous désinscrire à tout moment.
                     </p>
                     <div className="nl-consent-actions">
+                        <button className="nl-consent-later" onClick={later} disabled={saving}>
+                            Me demander plus tard
+                        </button>
                         <button className="nl-consent-no" onClick={() => answer(false)} disabled={saving}>
                             Non merci
                         </button>

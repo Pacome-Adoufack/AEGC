@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { API_BASE_URL } from "../Url";
+import Pagination, { usePagination } from "../common/Pagination";
 import {
     ACCEPTED_PHOTO_TYPES,
     formatPhotoDate,
@@ -25,6 +26,7 @@ const readJson = async (res) => {
 // startCreating : place directement l'admin sur le formulaire d'ajout (raccourci de l'accueil admin).
 export default function GalleryTab({ token, setMessage, openConfirm, startCreating = false, onStartHandled }) {
     const [photos, setPhotos] = useState([]);
+    const pager = usePagination(photos, 24);
     const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(false);
 
@@ -329,8 +331,12 @@ export default function GalleryTab({ token, setMessage, openConfirm, startCreati
             ) : photos.length === 0 ? (
                 <p className="gt-empty">Aucune photo pour l'instant. Tant que la galerie est vide, la section n'apparaît pas sur l'accueil.</p>
             ) : (
-                <div className="gt-grid">
-                    {photos.map((photo, index) => (
+                <>
+                <div ref={pager.topRef} className="gt-grid">
+                    {pager.pageItems.map((photo, i) => {
+                        // Le rang compte sur toute la liste, pas sur la page affichée.
+                        const index = pager.offset + i;
+                        return (
                         <div key={photo._id} className="gt-card">
                             <div className="gt-card-img">
                                 <img src={galleryImageUrl(photo, 'thumb')} alt={photo.title} loading="lazy" />
@@ -356,8 +362,19 @@ export default function GalleryTab({ token, setMessage, openConfirm, startCreati
                                 </div>
                             )}
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
+                <Pagination
+                    page={pager.page}
+                    pageCount={pager.pageCount}
+                    total={pager.total}
+                    from={pager.from}
+                    to={pager.to}
+                    onChange={pager.goTo}
+                    unit="photos"
+                />
+                </>
             )}
         </div>
     );

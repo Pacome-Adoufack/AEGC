@@ -1,0 +1,72 @@
+/* Pagination commune (listes admin, membres du comité). Neutre : pas de couleur de marque
+   sauf la page courante. */
+.pg {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--aegc-line, #e1e7ee);
+}
+
+.pg-summary {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--aegc-muted, #6a7684);
+}
+
+.pg-summary--alone { margin-top: 1rem; }
+
+.pg-pages {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+}
+
+.pg-btn {
+    min-width: 2.2rem;
+    height: 2.2rem;
+    padding: 0 0.7rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--aegc-text, #3b4856);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.pg-btn:hover:not(:disabled):not(.is-current) {
+    background: var(--aegc-surface, #f5f7fa);
+    border-color: var(--aegc-line, #e1e7ee);
+}
+
+.pg-btn:disabled {
+    color: #b4bcc6;
+    cursor: default;
+}
+
+.pg-btn.is-current {
+    background: var(--aegc-ink, #14212e);
+    color: #fff;
+    font-weight: 600;
+    cursor: default;
+}
+
+.pg-btn:focus-visible {
+    outline: 2px solid var(--aegc-blue, #1a5fa6);
+    outline-offset: 2px;
+}
+
+.pg-gap {
+    padding: 0 0.15rem;
+    color: var(--aegc-muted, #6a7684);
+}
+
+@media (max-width: 600px) {
+    .pg { justify-content: center; }
+    .pg-summary { width: 100%; text-align: center; }
+}

@@ -1,97 +1,51 @@
-import React from "react";
-import "../../styles/Price.css";
-import logo from "../../assets/logo.png";
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import FellowshipCalls from "../fellowship/FellowshipCalls";
+import ProgramOverview from "../fellowship/ProgramOverview";
+import "@/styles/wp-base.css";
+import "@/styles/wp-list.css";
+import "../../styles/Bourse.css";
 
-const bourseFiles = [
-  {
-    id: 1,
-    title: "Bourse de Mobilité Internationale AEGC",
-    date: "08/10/2025",
-    description:
-      "Programme de soutien financier permettant aux chercheurs de se déplacer pour des missions scientifiques à l'étranger.",
-    filename: "bourse_mobilite_internationale_AEGC.pdf",
-    thumbnail: logo,
-  },
-  {
-    id: 2,
-    title: "Bourse Jeune Chercheur AEGC",
-    date: "18/04/2025",
-    description:
-      "Financement destiné aux jeunes chercheurs pour leurs travaux et séminaires académiques.",
-    filename: "bourse_jeune_chercheur_AEGC.pdf",
-    thumbnail: logo,
-  },
-  {
-    id: 3,
-    title: "Bourse Excellence Scientifique",
-    date: "12/02/2025",
-    description:
-      "Une bourse attribuée aux membres ayant réalisé des travaux exceptionnels en économie ou gestion.",
-    filename: "bourse_excellence_scientifique_AEGC.pdf",
-    thumbnail: logo,
-  },
-];
-
+// Page Bourse, même mise en page que Working Papers : bandeau, onglets, contenu.
+// Deux parties : comprendre le programme AREF, puis voir les appels et candidater.
 export const Bourse = () => {
-  const { t, i18n } = useTranslation();
-  const translatedFiles = [
-    { ...bourseFiles[0], title: t("bourse.files.mobility.title"), description: t("bourse.files.mobility.description") },
-    { ...bourseFiles[1], title: t("bourse.files.youngResearcher.title"), description: t("bourse.files.youngResearcher.description") },
-    { ...bourseFiles[2], title: t("bourse.files.excellence.title"), description: t("bourse.files.excellence.description") },
-  ];
-  const handleDownload = (filename) => {
-    const fileUrl = `/pdf/${filename}`;
-    const link = document.createElement("a");
-    link.href = fileUrl;
-    link.setAttribute("download", filename);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Un lien vers un appel précis (?appel=…) ou ?onglet=appels ouvre directement la 2e partie.
+  const [tab, setTab] = useState(
+    searchParams.get("appel") || searchParams.get("onglet") === "appels" ? "appels" : "programme",
+  );
 
-  const handleView = (filename) => {
-    const fileUrl = `/pdf/${filename}`;
-    window.open(fileUrl, "_blank");
+  const show = (next) => {
+    setTab(next);
+    setSearchParams(next === "appels" ? { onglet: "appels" } : {}, { replace: true });
+    window.scrollTo({ top: 0 });
   };
 
   return (
-    <div className="release-container">
-      <h1 className="release-title">{t("bourse.title")}</h1>
-      <p className="release-subtitle">
-        {t("bourse.subtitle")}
-      </p>
+    <div className="working-papers-container">
+      <div className="wp-hero">
+        <div className="wp-hero-content">
+          <span className="wp-hero-eyebrow">AEGC Research Fellows</span>
+          <h1>{t("bourse.title")}</h1>
+          <p>{t("bourse.subtitle")}</p>
+        </div>
+      </div>
 
-      <div className="release-list">
-        {translatedFiles.map((item) => (
-          <div key={item.id} className="release-card">
-            <div className="release-thumbnail">
-              <img src={item.thumbnail} alt={t("bourse.thumbnailAlt", { title: item.title })} />
-              <div className="pdf-label">PDF</div>
-            </div>
+      <div className="wp-tabs-bar">
+        <div className="wp-tabs-inner" role="tablist" aria-label="Bourses AREF">
+          <button role="tab" aria-selected={tab === "programme"} className={`wp-tab ${tab === "programme" ? "active" : ""}`} onClick={() => show("programme")}>
+            Le programme
+          </button>
+          <button role="tab" aria-selected={tab === "appels"} className={`wp-tab ${tab === "appels" ? "active" : ""}`} onClick={() => show("appels")}>
+            Appels et candidature
+          </button>
+        </div>
+      </div>
 
-            <div className="release-content">
-              <h2>{item.title}</h2>
-              <p className="release-date">{t("bourse.publishedOn", { date: new Intl.DateTimeFormat(i18n.language).format(new Date(item.date.split("/").reverse().join("-"))) })}</p>
-              <p className="release-description">{item.description}</p>
-
-              <div className="release-actions">
-                <button
-                  className="view-button"
-                  onClick={() => handleView(item.filename)}
-                >
-                  {t("bourse.view")}
-                </button>
-                <button
-                  className="download-button"
-                  onClick={() => handleDownload(item.filename)}
-                >
-                  {t("bourse.download")}
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="wp-tab-content-area">
+        {tab === "programme" ? <ProgramOverview onSeeCalls={() => show("appels")} /> : <FellowshipCalls />}
       </div>
     </div>
   );

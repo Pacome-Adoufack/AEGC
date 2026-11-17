@@ -62,3 +62,17 @@
   background-color: #007bff;
   box-shadow: 0 4px 10px rgba(0, 122, 255, 0.3);
 }
+
+.relation-back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--aegc-blue, #1a5fa6);
+  text-decoration: none;
+}
+.relation-back:hover { text-decoration: underline; }
+
+.relation-name { margin: 0; text-align: center; font-size: 1.2rem; font-weight: 700; color: #14212e; }
+.relation-subtitle { margin: 0.25rem 0 1.75rem; text-align: center; color: #6a7684; }
+.relation-empty { text-align: center; color: #6a7684; }
+.relation-note { font-size: 0.85rem; color: #6a7684; text-align: center; }

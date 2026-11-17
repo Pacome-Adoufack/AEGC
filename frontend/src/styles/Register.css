@@ -93,6 +93,16 @@
   letter-spacing: 0.04em;
 }
 
+.reg-required {
+  color: #dc2626;
+}
+
+.reg-required-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
 .reg-input,
 .reg-select {
   width: 100%;

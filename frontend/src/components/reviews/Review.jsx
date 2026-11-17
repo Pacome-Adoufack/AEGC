@@ -6,12 +6,10 @@ import { useTranslation } from "react-i18next";
 
 const Review = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedVolume, setSelectedVolume] = useState("");
   const navigate = useNavigate();
   const { t } = useTranslation();
   const handleVolumeChange = (event) => {
     const volume = event.target.value;
-    setSelectedVolume(volume);
     if (volume) {
       navigate(`/review/${volume}`);
     } else {

@@ -12,6 +12,8 @@
     },
     "logout": "Déconnexion",
     "home": "Accueil",
+    "research": "Recherche",
+    "events": "Événements",
     "journal": "Journal",
     "journalItems": {
       "aegcReview": "AEGC Review",
@@ -317,7 +319,8 @@
     "resetRequestError": "Une erreur s'est produite. Veuillez réessayer.",
     "resetLoading": "En cours de chargement...",
     "resetSubmit": "Réinitialiser le mot de passe",
-    "newsletterConsent": "J'accepte de recevoir les actualités de l'AEGC par courriel. Je peux me désinscrire à tout moment."
+    "newsletterConsent": "J'accepte de recevoir les actualités de l'AEGC par courriel. Je peux me désinscrire à tout moment.",
+    "requiredFields": "Champs obligatoires"
   },
   "announcements": {
     "title": "Actualités AEGC",
@@ -398,7 +401,11 @@
     "title": "Comités"
   },
   "development": {
-    "notice": "🛠️ Cette rubrique est en cours de développement. Nous travaillons activement pour vous offrir très prochainement un espace riche en contenus et actualités. Merci pour votre compréhension et votre fidélité."
+    "eyebrow": "Bientôt disponible",
+    "title": "Nos revues arrivent bientôt",
+    "text": "Nous préparons la mise en ligne des revues de l’association. En attendant, vous pouvez consulter les appels à working papers ou revenir à l’accueil.",
+    "workingPapers": "Working papers",
+    "home": "Accueil"
   },
   "activity": {
     "title": "Nos activités",
@@ -579,7 +586,18 @@
     "projects": "Chargés des projets",
     "censors": "Censeurs",
     "administrativeAffairs": "Responsable des affaires administratives et diplomatiques",
-    "advisors": "Conseillers"
+    "advisors": "Conseillers",
+    "poleFinance": "Finance et contrôle",
+    "poleCommunication": "Communication et projets",
+    "poleCouncil": "Conseil",
+    "censorMain": "Censeur principal",
+    "censorDeputy": "Censeur adjoint",
+    "advisor": "Conseiller",
+    "backToChart": "Retour à l'organigramme",
+    "downloadCv": "Télécharger le CV",
+    "frenchOnly": "Biographie disponible en français uniquement.",
+    "noBio": "Biographie à venir.",
+    "notFound": "Membre introuvable."
   },
   "membership": {
     "activeTitle": "Cotisation Active",
@@ -752,8 +770,10 @@
     "mySubmissions": "Mes soumissions",
     "newComments_one": "{{count}} nouveau commentaire",
     "newComments_other": "{{count}} nouveaux commentaires",
-    "noSubmissions": "Vous n'avez pas encore soumis de travaux.",
+    "noSubmissions": "Vous n'avez encore rien soumis.",
     "viewOpenCalls": "Voir les appels ouverts",
+    "viewWpCalls": "Appels working papers",
+    "viewGrantCalls": "Appels à bourses",
     "submittedOn": "Soumis le {{date}}",
     "viewDetails": "Voir détails",
     "downloadPdf": "Télécharger PDF",
@@ -820,6 +840,15 @@
       "phone": "Téléphone",
       "gender": "Sexe",
       "university": "Université / Profession"
+    },
+    "photo": {
+      "title": "Photo de profil",
+      "hint": "JPEG, PNG ou WebP. Elle n'est visible que par vous.",
+      "change": "Changer la photo",
+      "remove": "Supprimer",
+      "saved": "Photo enregistrée.",
+      "removed": "Photo supprimée.",
+      "error": "Action impossible, réessayez."
     }
   }
 }

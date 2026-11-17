@@ -7,6 +7,7 @@ import MembershipsTab from "../admin/MembershipsTab";
 import AnnouncementsTab from "../admin/AnnouncementsTab";
 import GalleryTab from "../admin/GalleryTab";
 import AwardsTab from "../admin/AwardsTab";
+import FellowshipTab from "../admin/FellowshipTab";
 import ContactsPanel from "../admin/ContactsPanel";
 import SubscribersPanel from "../admin/SubscribersPanel";
 import ReservationsPanel from "../admin/ReservationsPanel";
@@ -23,6 +24,7 @@ const SECTIONS = [
             { id: "annonces", label: "Annonces" },
             { id: "photos", label: "Photos" },
             { id: "prix", label: "Prix" },
+            { id: "aref", label: "Bourses AREF" },
         ],
     },
     { id: "working-papers", label: "Working papers", icon: "📄", adminOnly: true, badge: "submissionsToAssign" },
@@ -186,6 +188,14 @@ export default function AdminDashboard() {
 
                         {section.id === "publier" && sub.id === "prix" && (
                             <AwardsTab
+                                token={token}
+                                setMessage={setMessage}
+                                openConfirm={openConfirm}
+                            />
+                        )}
+
+                        {section.id === "publier" && sub.id === "aref" && (
+                            <FellowshipTab
                                 token={token}
                                 setMessage={setMessage}
                                 openConfirm={openConfirm}

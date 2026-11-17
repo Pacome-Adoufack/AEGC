@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import "@/styles/Header.css";
 import { FaBars, FaTimes, FaSearch } from "react-icons/fa";
 import { HiUser } from "react-icons/hi";
+import Avatar from "./Avatar";
 import { getAuthHeaders } from "@/utils/auth";
 import { API_BASE_URL } from "../Url";
 
@@ -194,7 +195,7 @@ function Header({ isLoggedIn, setIsLoggedIn }) {
                   {isLoggedIn && (
                     <li className="dropdown">
                       <button className="dropdown-button">
-                        <HiUser size={20} />
+                        <Avatar size={26} fallback={<HiUser size={20} />} />
                         <span className="user">{storedUser?.firstName} ({userRole.toUpperCase()})</span>
                       </button>
                       <div className="dropdown-menu">
@@ -215,74 +216,40 @@ function Header({ isLoggedIn, setIsLoggedIn }) {
                   </li>
 
                   <li className="dropdown">
-                    <button
-                      className="dropdown-button"
-                      onClick={() => toggleDropdown("activites")}
-                    >
-                      {t('header.journal')}
+                    <button className="dropdown-button" onClick={() => toggleDropdown("recherche")}>
+                      {t('header.research')}
                     </button>
-                    <div
-                      className={`dropdown-menu ${openDropdown === "activites" ? "open" : ""
-                        }`}
-                    >
-                      <Link to="/development" onClick={() => setIsMenuOpen(false)}>
-                        {t('header.journalItems.aegcReview')}
+                    <div className={`dropdown-menu ${openDropdown === "recherche" ? "open" : ""}`}>
+                      <Link to="/working-papers" onClick={() => setIsMenuOpen(false)}>
+                        {t('header.workingPapers')}
                       </Link>
                       <Link to="/development" onClick={() => setIsMenuOpen(false)}>
-                        {t('header.journalItems.aegcEconomicReview')}
+                        {t('header.journal')}
                       </Link>
-                      <Link to="/development" onClick={() => setIsMenuOpen(false)}>
-                        {t('header.journalItems.cameroonEconomicsReview')}
-                      </Link>
-                      <Link to="/development" onClick={() => setIsMenuOpen(false)}>
-                        {t('header.journalItems.managementReview')}
-                      </Link>
-                      <Link to="/development" onClick={() => setIsMenuOpen(false)}>
-                        {t('header.journalItems.research')}
-                      </Link>
-                      <Link to="/development" onClick={() => setIsMenuOpen(false)}>
-                        {t('header.journalItems.metadata')}
-                      </Link>
-                    </div>
-                  </li>
-
-                  <li className="not-Dropdown">
-                    <Link to="/working-papers" onClick={() => setIsMenuOpen(false)}>
-                      {t('header.workingPapers')}
-                    </Link>
-                  </li>
-
-                  <li className="dropdown">
-                    <button className="dropdown-button">{t('header.activities')}</button>
-                    <div className="dropdown-menu">
-                      <Link to="/seminaire" onClick={() => setIsMenuOpen(false)}>
-                        {t('header.webinar')}
-                      </Link>
-                      {/* <Link to="/seminaire" onClick={() => setIsMenuOpen(false)}>
-                  AEGC Séminaire
-                </Link> */}
-                      {/* <Link
-                  to="/activity/conference"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  AEGC Conférence
-                </Link> */}
                       <Link to="/price" onClick={() => setIsMenuOpen(false)}>
                         {t('header.award')}
                       </Link>
                       <Link to="/bourse" onClick={() => setIsMenuOpen(false)}>
                         {t('header.scholarships')}
                       </Link>
+                    </div>
+                  </li>
+
+                  <li className="dropdown">
+                    <button className="dropdown-button" onClick={() => toggleDropdown("evenements")}>
+                      {t('header.events')}
+                    </button>
+                    <div className={`dropdown-menu ${openDropdown === "evenements" ? "open" : ""}`}>
+                      <Link to="/seminaire" onClick={() => setIsMenuOpen(false)}>
+                        {t('header.webinar')}
+                      </Link>
+                      <Link to="/formations" onClick={() => setIsMenuOpen(false)}>
+                        {t('header.formations')}
+                      </Link>
                       <Link to="/picture" onClick={() => setIsMenuOpen(false)}>
                         {t('header.photos')}
                       </Link>
                     </div>
-                  </li>
-
-                  <li className="not-Dropdown">
-                    <Link to="/formations" onClick={() => setIsMenuOpen(false)}>
-                      {t('header.formations')}
-                    </Link>
                   </li>
                   <li className="dropdown">
                     <button className="dropdown-button">{t('header.about')}</button>
@@ -307,7 +274,7 @@ function Header({ isLoggedIn, setIsLoggedIn }) {
                   {isLoggedIn && (
                     <li className="dropdown">
                       <button className="dropdown-button">
-                        <HiUser size={20} />
+                        <Avatar size={26} fallback={<HiUser size={20} />} />
                         <span className="user">{storedUser?.firstName}</span>
                       </button>
                       <div className="dropdown-menu">
@@ -324,34 +291,16 @@ function Header({ isLoggedIn, setIsLoggedIn }) {
                           {t('header.submissions')}
                         </Link>
                         <Link
-                          to="/status de facturation"
-                          onClick={() => setIsMenuOpen(false)}
-                        >
-                          {t('header.billingStatus')}
-                        </Link>
-                        <Link
-                          to="/appercu des Webinaires"
-                          onClick={() => setIsMenuOpen(false)}
-                        >
-                          {t('header.webinarsOverview')}
-                        </Link>
-                        <Link
                           to="/appercu des formations"
                           onClick={() => setIsMenuOpen(false)}
                         >
                           {t('header.formationsOverview')}
                         </Link>
                         <Link
-                          to="/reference des communications"
+                          to="/appercu des webinaires"
                           onClick={() => setIsMenuOpen(false)}
                         >
-                          {t('header.communicationsReference')}
-                        </Link>
-                        <Link
-                          to="/forgotpassword"
-                          onClick={() => setIsMenuOpen(false)}
-                        >
-                          {t('header.forgotPassword')}
+                          {t('header.webinarsOverview')}
                         </Link>
                         <button onClick={handleLogout} className="logout-button">
                           {t('header.logout')}

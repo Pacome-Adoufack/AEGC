@@ -1,0 +1,78 @@
+/* Tableau de listes (annonces admin, membres du comité).
+   Choix voulus : pas de carte par ligne, pas de gros boutons colorés ; les actions sont
+   des liens texte, la couleur ne sert qu'à signaler un statut. */
+.dt-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--aegc-line, #e1e7ee);
+    border-radius: 8px;
+    background: #fff;
+}
+
+.dt {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.925rem;
+    color: var(--aegc-text, #3b4856);
+}
+
+.dt th {
+    text-align: left;
+    padding: 0.7rem 1rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--aegc-muted, #6a7684);
+    background: var(--aegc-surface, #f5f7fa);
+    border-bottom: 1px solid var(--aegc-line, #e1e7ee);
+    white-space: nowrap;
+}
+
+.dt td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--aegc-line, #e1e7ee);
+    vertical-align: top;
+}
+
+.dt tbody tr:last-child td { border-bottom: 0; }
+.dt tbody tr:hover { background: #fafbfc; }
+.dt tr.dt-clickable { cursor: pointer; }
+
+.dt-main { font-weight: 600; color: var(--aegc-ink, #14212e); }
+.dt-sub { display: block; margin-top: 0.15rem; font-size: 0.82rem; font-weight: 400; color: var(--aegc-muted, #6a7684); }
+.dt-nowrap { white-space: nowrap; }
+.dt-muted { color: var(--aegc-muted, #6a7684); }
+
+.dt-status { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.dt-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #b4bcc6;
+}
+.dt-status.is-on::before { background: #1f8f3a; }
+.dt-status.is-off::before { background: #c0392b; }
+.dt-status.is-warn::before { background: #d98a1b; }
+
+.dt-actions { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; white-space: nowrap; }
+
+.dt-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--aegc-blue, #1a5fa6);
+    cursor: pointer;
+}
+.dt-link:hover { text-decoration: underline; }
+.dt-link:disabled { color: #b4bcc6; cursor: default; text-decoration: none; }
+.dt-link--danger { color: #b3261e; }
+
+.dt a { color: var(--aegc-blue, #1a5fa6); }
+
+.dt-empty { padding: 2rem 1rem; text-align: center; color: var(--aegc-muted, #6a7684); }
+
+/* La première colonne porte le titre ou le nom : on lui garde de la largeur,
+   le tableau défile plutôt que d'écraser le texte. */
+.dt th:first-child,
+.dt td:first-child { min-width: 15rem; }

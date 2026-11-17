@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../../hooks/useToast.js";
 import { API_BASE_URL } from "../Url";
@@ -35,8 +35,6 @@ function AdminWorkingPapers({ embedded = false, initialTab = "workingPapers" }) 
     const isManager = currentUserRole === "dispatcher";
 
     // Refs to trigger modals in child tabs via hidden buttons
-    const wpCreateRef = useRef(null);
-    const pubCreateRef = useRef(null);
 
     useEffect(() => {
         const token = getAuthToken();

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "../../hooks/useToast.js";
 import { useTranslation } from "react-i18next";
 import ConfirmDialog from "../common/ConfirmDialog";
+import MyFellowshipSection from "../fellowship/MyFellowshipSection";
 import { API_BASE_URL } from "../Url";
 import { getAuthToken } from "../../utils/auth";
 import "../../styles/wp-base.css";
@@ -22,6 +23,8 @@ function MySubmissions() {
     const [submissions, setSubmissions] = useState([]);
     const [unreadComments, setUnreadComments] = useState(0);
     const [loading, setLoading] = useState(true);
+    // Nombre de candidatures de bourse : null tant que non chargé.
+    const [arefCount, setArefCount] = useState(null);
     const [selectedSubmission, setSelectedSubmission] = useState(null);
     const [confirmState, setConfirmState] = useState({ isOpen: false, title: '', message: '', onConfirm: null, type: 'danger' });
     const openConfirm = ({ title, message, onConfirm, type = 'danger' }) => setConfirmState({ isOpen: true, title, message, onConfirm, type });
@@ -131,7 +134,7 @@ function MySubmissions() {
         );
     };
 
-    const deleteSubmission = async (submissionId, articleTitle) => {
+    const deleteSubmission = async (submissionId) => {
         try {
             const token = getAuthToken();
             const response = await fetch(`${API_BASE_URL}/api/submissions/${submissionId}`, {
@@ -163,7 +166,7 @@ function MySubmissions() {
         openConfirm({
             title: t("submissions.deleteTitle"),
             message: t("submissions.deleteConfirmation", { title: articleTitle }),
-            onConfirm: () => deleteSubmission(submissionId, articleTitle),
+            onConfirm: () => deleteSubmission(submissionId),
             type: 'danger',
         });
     };
@@ -252,15 +255,21 @@ function MySubmissions() {
                 </div>
 
                 {submissions.length === 0 ? (
-                    <div className="no-submissions">
-                        <p>{t("submissions.noSubmissions")}</p>
-                        <button
-                            className="btn btn-primary"
-                            onClick={() => navigate("/working-papers")}
-                        >
-                            {t("submissions.viewOpenCalls")}
-                        </button>
-                    </div>
+                    // Le message n'apparaît que si rien n'a été déposé, ni working paper
+                    // ni candidature de bourse.
+                    arefCount === 0 && (
+                        <div className="no-submissions">
+                            <p>{t("submissions.noSubmissions")}</p>
+                            <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap" }}>
+                                <button className="btn btn-primary" onClick={() => navigate("/working-papers")}>
+                                    {t("submissions.viewWpCalls")}
+                                </button>
+                                <button className="btn btn-secondary" onClick={() => navigate("/bourse?onglet=appels")}>
+                                    {t("submissions.viewGrantCalls")}
+                                </button>
+                            </div>
+                        </div>
+                    )
                 ) : (
                     <div className="submissions-grid">
                         {submissions.map((submission) => {
@@ -329,6 +338,8 @@ function MySubmissions() {
                         })}
                     </div>
                 )}
+
+                <MyFellowshipSection onLoaded={setArefCount} />
 
             </div>
             <ConfirmDialog

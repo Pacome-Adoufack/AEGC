@@ -7,7 +7,6 @@ import {API_BASE_URL} from "../Url"
 
 const Activity = () => {
   const { t } = useTranslation();
-  const [activities, setActivities] = useState([]);
   const [data, setData] = useState([]);
 
   useEffect(() => {

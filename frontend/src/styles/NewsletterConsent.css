@@ -42,7 +42,8 @@
 }
 
 .nl-consent-yes,
-.nl-consent-no {
+.nl-consent-no,
+.nl-consent-later {
   padding: 0.55rem 1.1rem;
   border-radius: 8px;
   font-size: 0.88rem;
@@ -68,6 +69,14 @@
   color: var(--aegc-text, #334155);
 }
 
+.nl-consent-later {
+  background: none;
+  color: var(--aegc-muted, #64748b);
+  font-weight: 500;
+}
+
+.nl-consent-later:hover { text-decoration: underline; }
+
 .nl-consent-no:hover {
   background: #f1f5f9;
 }
@@ -79,7 +88,8 @@
   }
 
   .nl-consent-yes,
-  .nl-consent-no {
+  .nl-consent-no,
+  .nl-consent-later {
     flex: 1;
   }
 }

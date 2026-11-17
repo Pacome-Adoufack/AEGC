@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { API_BASE_URL } from "../Url";
+import Pagination, { usePagination } from "../common/Pagination";
+import "../../styles/DataTable.css";
 import {
     attachmentUrl,
     categoryLabel,
@@ -51,6 +53,7 @@ export default function AnnouncementsTab({ token, setMessage, openConfirm, start
     const [formError, setFormError] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const fileInputRef = useRef(null);
+    const pager = usePagination(announcements, 10);
 
     const set = (field) => (e) =>
         setForm((prev) => ({ ...prev, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
@@ -295,46 +298,77 @@ export default function AnnouncementsTab({ token, setMessage, openConfirm, start
                 ) : announcements.length === 0 ? (
                     <p className="announcements-empty">Aucune annonce pour le moment. Cliquez sur "Créer une annonce" pour commencer.</p>
                 ) : (
-                    <div className="announcements-cards">
-                        {announcements.map((a) => (
-                            <div key={a._id} className="announcement-card">
-                                <div className="announcement-card-top">
-                                    <span className="announcement-tag">{categoryLabel(a.category)}</span>
-                                    <span className={`badge-status ${a.isPublished ? 'published' : 'pending'}`}>
-                                        {a.isPublished ? 'Publié' : 'Brouillon'}
-                                    </span>
-                                </div>
-                                <h4>{a.title}</h4>
-                                <p>{a.summary}</p>
-                                <small>
-                                    {a.isPinned ? '📌 Épinglé · ' : ''}
-                                    {a.attachments?.length > 0
-                                        ? `📎 ${a.attachments.length} fichier${a.attachments.length > 1 ? 's' : ''} · `
-                                        : ''}
-                                    Créé le {new Date(a.createdAt).toLocaleDateString('fr-FR')}
-                                </small>
-                                <div className="announcement-card-actions">
-                                    <button className="btn-approve" onClick={() => handleEdit(a)}>Modifier</button>
-                                    {/* L'envoi est un geste explicite, jamais déclenché par la
-                                        publication : une correction relancerait sinon un envoi. */}
-                                    {a.isPublished && (
-                                        <button
-                                            className="btn-cancel"
-                                            disabled={sending === a._id}
-                                            onClick={() => askSendNewsletter(a)}
-                                        >
-                                            {sending === a._id
-                                                ? "Envoi…"
-                                                : a.newsletter?.sentAt
-                                                    ? `Renvoyer (${a.newsletter.recipients} envoyés)`
-                                                    : "Envoyer aux abonnés"}
-                                        </button>
-                                    )}
-                                    <button className="btn-delete" onClick={() => askDelete(a._id)}>Supprimer</button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    <>
+                        <div ref={pager.topRef} className="dt-wrap">
+                            <table className="dt">
+                                <thead>
+                                    <tr>
+                                        <th>Titre</th>
+                                        <th>Type</th>
+                                        <th>Statut</th>
+                                        <th>Créée le</th>
+                                        <th aria-label="Actions"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {pager.pageItems.map((a) => {
+                                        const files = a.attachments?.length || 0;
+                                        const extras = [
+                                            a.isPinned ? 'Épinglée' : '',
+                                            files > 0 ? `${files} fichier${files > 1 ? 's' : ''}` : '',
+                                        ].filter(Boolean).join(' · ');
+                                        return (
+                                            <tr key={a._id}>
+                                                <td>
+                                                    <span className="dt-main">{a.title}</span>
+                                                    {extras && <span className="dt-sub">{extras}</span>}
+                                                </td>
+                                                <td className="dt-nowrap">{categoryLabel(a.category)}</td>
+                                                <td>
+                                                    <span className={`dt-status ${a.isPublished ? 'is-on' : ''}`}>
+                                                        {a.isPublished ? 'Publiée' : 'Brouillon'}
+                                                    </span>
+                                                </td>
+                                                <td className="dt-nowrap dt-muted">
+                                                    {new Date(a.createdAt).toLocaleDateString('fr-FR')}
+                                                </td>
+                                                <td>
+                                                    <div className="dt-actions">
+                                                        <button className="dt-link" onClick={() => handleEdit(a)}>Modifier</button>
+                                                        {/* L'envoi est un geste explicite, jamais déclenché par la
+                                                            publication : une correction relancerait sinon un envoi. */}
+                                                        {a.isPublished && (
+                                                            <button
+                                                                className="dt-link"
+                                                                disabled={sending === a._id}
+                                                                onClick={() => askSendNewsletter(a)}
+                                                            >
+                                                                {sending === a._id
+                                                                    ? "Envoi…"
+                                                                    : a.newsletter?.sentAt
+                                                                        ? `Renvoyer (${a.newsletter.recipients} envoyés)`
+                                                                        : "Envoyer aux abonnés"}
+                                                            </button>
+                                                        )}
+                                                        <button className="dt-link dt-link--danger" onClick={() => askDelete(a._id)}>Supprimer</button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                        <Pagination
+                            page={pager.page}
+                            pageCount={pager.pageCount}
+                            total={pager.total}
+                            from={pager.from}
+                            to={pager.to}
+                            onChange={pager.goTo}
+                            unit="annonces"
+                        />
+                    </>
                 )}
             </div>
 

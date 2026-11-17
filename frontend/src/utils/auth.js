@@ -1,49 +1,26 @@
-/**
- * Utilitaire pour gérer le stockage du token d'authentification
- * Centralise la logique pour éviter les incohérences
- */
+// Le jeton est dans localStorage (« rester connecté ») ou sessionStorage.
+export const AUTH_CHANGED_EVENT = "aegc:avatar-changed";
 
-/**
- * Récupère le token depuis le stockage
- * Vérifie d'abord localStorage, puis sessionStorage
- */
-export const getAuthToken = () => {
-  return localStorage.getItem("token") || sessionStorage.getItem("token");
-};
+const announce = () => window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
 
-/**
- * Stocke le token
- * @param {string} token - Le token JWT
- * @param {boolean} rememberMe - Si true, stocke dans localStorage, sinon sessionStorage
- */
+export const getAuthToken = () => localStorage.getItem("token") || sessionStorage.getItem("token");
+
 export const setAuthToken = (token, rememberMe = false) => {
-  if (rememberMe) {
-    localStorage.setItem("token", token);
-    sessionStorage.removeItem("token");
-  } else {
-    sessionStorage.setItem("token", token);
-    localStorage.removeItem("token");
-  }
+  const keep = rememberMe ? localStorage : sessionStorage;
+  const drop = rememberMe ? sessionStorage : localStorage;
+  keep.setItem("token", token);
+  drop.removeItem("token");
+  announce();
 };
 
-/**
- * Supprime le token des deux stockages
- */
 export const removeAuthToken = () => {
   localStorage.removeItem("token");
   sessionStorage.removeItem("token");
+  announce();
 };
 
-/**
- * Vérifie si un token existe
- */
-export const hasAuthToken = () => {
-  return !!getAuthToken();
-};
+export const hasAuthToken = () => !!getAuthToken();
 
-/**
- * Récupère les headers d'authentification pour les requêtes API
- */
 export const getAuthHeaders = () => {
   const token = getAuthToken();
   return token ? { Authorization: `Bearer ${token}` } : {};

@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { API_BASE_URL } from "../Url";
 import ConfirmDialog from "../common/ConfirmDialog";
+import Pagination from "../common/Pagination";
+import "../../styles/DataTable.css";
 
 export default function DevUsersTab({ token, setMessage }) {
     const [users, setUsers] = useState([]);
@@ -153,7 +155,7 @@ export default function DevUsersTab({ token, setMessage }) {
             <div className="users-header">
                 <h2>Gestion des Utilisateurs</h2>
                 <button className="btn-create" onClick={() => setShowCreateUser(!showCreateUser)}>
-                    {showCreateUser ? "❌ Annuler" : "➕ Créer un utilisateur"}
+                    {showCreateUser ? "Annuler" : "Créer un utilisateur"}
                 </button>
             </div>
 
@@ -161,7 +163,7 @@ export default function DevUsersTab({ token, setMessage }) {
                 <div className="search-box">
                     <input
                         type="text"
-                        placeholder="🔍 Rechercher par nom, email ou université..."
+                        placeholder="Rechercher par nom, email ou université..."
                         value={searchQuery}
                         onChange={handleSearchChange}
                         className="search-input"
@@ -169,10 +171,10 @@ export default function DevUsersTab({ token, setMessage }) {
                 </div>
                 <select className="role-filter-select" value={roleFilter} onChange={handleRoleFilterChange}>
                     <option value="">Tous les rôles</option>
-                    <option value="user">👤 User</option>
-                    <option value="admin">👨‍💼 Admin</option>
-                    <option value="dispatcher">🧭 Gestionnaire</option>
-                    <option value="dev">👨‍💻 Dev</option>
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+                    <option value="dispatcher">Gestionnaire</option>
+                    <option value="dev">Dev</option>
                 </select>
                 <div className="users-info">
                     <span className="users-count">
@@ -200,38 +202,34 @@ export default function DevUsersTab({ token, setMessage }) {
                         <input name="university" placeholder="Université" required />
                         <input name="password" type="password" placeholder="Mot de passe" required />
                         <select name="role" required>
-                            <option value="user">👤 User</option>
-                            <option value="admin">👨‍💼 Admin</option>
-                            <option value="dispatcher">🧭 Gestionnaire</option>
-                            <option value="dev">👨‍💻 Dev</option>
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                            <option value="dispatcher">Gestionnaire</option>
+                            <option value="dev">Dev</option>
                         </select>
                     </div>
                     <button type="submit" className="btn-submit">Créer</button>
                 </form>
             )}
 
-            <div className="users-table">
-                <table>
+            <div className="dt-wrap">
+                <table className="dt">
                     <thead>
-                        <tr>
-                            <th>Nom</th>
-                            <th>Email</th>
-                            <th>Rôle</th>
-                            <th>Université</th>
-                            <th>Date création</th>
-                            <th>Actions</th>
-                        </tr>
+                        <tr><th>Utilisateur</th><th>Rôle</th><th>Université</th><th>Créé le</th><th aria-label="Actions"></th></tr>
                     </thead>
                     <tbody>
                         {users.map((user) => (
                             <tr key={user.id}>
-                                <td>{user.firstName} {user.name}</td>
-                                <td>{user.email}</td>
+                                <td>
+                                    <span className="dt-main">{user.firstName} {user.name}</span>
+                                    <span className="dt-sub">{user.email}</span>
+                                </td>
                                 <td>
                                     <select
                                         value={user.role}
                                         onChange={(e) => handleChangeRole(user.id, e.target.value)}
                                         className={`role-badge role-${user.role}`}
+                                        aria-label={`Rôle de ${user.email}`}
                                     >
                                         <option value="user">User</option>
                                         <option value="admin">Admin</option>
@@ -240,26 +238,24 @@ export default function DevUsersTab({ token, setMessage }) {
                                     </select>
                                 </td>
                                 <td>{user.university}</td>
-                                <td>{new Date(user.createdAt).toLocaleDateString()}</td>
+                                <td className="dt-nowrap">{new Date(user.createdAt).toLocaleDateString("fr-FR")}</td>
                                 <td>
-                                    <button className="btn-edit" title="Modifier le profil" onClick={() => { setEditError(""); setEditUser(user); }}>✏️</button>
-                                    <button className="btn-delete" onClick={() => askDeleteUser(user.id)}>🗑️</button>
+                                    <div className="dt-actions">
+                                        <button className="dt-link" onClick={() => { setEditError(""); setEditUser(user); }}>Modifier</button>
+                                        <button className="dt-link dt-link--danger" onClick={() => askDeleteUser(user.id)}>Supprimer</button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
-
-            {totalPages > 1 && (
-                <div className="pagination-controls">
-                    <button className="btn-pagination" onClick={() => setCurrentPage(1)} disabled={currentPage === 1}>« Début</button>
-                    <button className="btn-pagination" onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))} disabled={currentPage === 1}>‹ Précédent</button>
-                    <span className="pagination-info">Page {currentPage} sur {totalPages}</span>
-                    <button className="btn-pagination" onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))} disabled={currentPage === totalPages}>Suivant ›</button>
-                    <button className="btn-pagination" onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages}>Fin »</button>
-                </div>
-            )}
+            <Pagination
+                page={currentPage} pageCount={totalPages} total={totalUsers}
+                from={totalUsers ? (currentPage - 1) * usersPerPage + 1 : 0}
+                to={Math.min(currentPage * usersPerPage, totalUsers)}
+                onChange={setCurrentPage} unit="utilisateurs"
+            />
 
             {editUser && (
                 <div className="dev-modal-overlay" onClick={() => setEditUser(null)}>

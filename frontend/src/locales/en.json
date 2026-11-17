@@ -12,6 +12,8 @@
     },
     "logout": "Log out",
     "home": "Home",
+    "research": "Research",
+    "events": "Events",
     "journal": "Journal",
     "journalItems": {
       "aegcReview": "AEGC Review",
@@ -317,7 +319,8 @@
     "resetRequestError": "Something went wrong. Please try again.",
     "resetLoading": "Loading...",
     "resetSubmit": "Reset password",
-    "newsletterConsent": "I agree to receive AEGC news by email. I can unsubscribe at any time."
+    "newsletterConsent": "I agree to receive AEGC news by email. I can unsubscribe at any time.",
+    "requiredFields": "Required fields"
   },
   "announcements": {
     "title": "AEGC news",
@@ -398,7 +401,11 @@
     "title": "Committees"
   },
   "development": {
-    "notice": "🛠️ This section is currently under development. We are actively working to offer you a space filled with content and news very soon. Thank you for your understanding and continued support."
+    "eyebrow": "Coming soon",
+    "title": "Our journals are on their way",
+    "text": "We are preparing the publication of the association’s journals. In the meantime, you can browse the working paper calls or go back to the home page.",
+    "workingPapers": "Working papers",
+    "home": "Home"
   },
   "activity": {
     "title": "Our activities",
@@ -579,7 +586,18 @@
     "projects": "Project Managers",
     "censors": "Censors",
     "administrativeAffairs": "Administrative and Diplomatic Affairs Manager",
-    "advisors": "Advisors"
+    "advisors": "Advisors",
+    "poleFinance": "Finance and control",
+    "poleCommunication": "Communication and projects",
+    "poleCouncil": "Council",
+    "censorMain": "Principal censor",
+    "censorDeputy": "Deputy censor",
+    "advisor": "Advisor",
+    "backToChart": "Back to the organization chart",
+    "downloadCv": "Download CV",
+    "frenchOnly": "Biography available in French only.",
+    "noBio": "Biography coming soon.",
+    "notFound": "Member not found."
   },
   "membership": {
     "activeTitle": "Active membership",
@@ -752,8 +770,10 @@
     "mySubmissions": "My submissions",
     "newComments_one": "{{count}} new comment",
     "newComments_other": "{{count}} new comments",
-    "noSubmissions": "You have not submitted any papers yet.",
+    "noSubmissions": "You have not submitted anything yet.",
     "viewOpenCalls": "View open calls",
+    "viewWpCalls": "Working paper calls",
+    "viewGrantCalls": "Grant calls",
     "submittedOn": "Submitted on {{date}}",
     "viewDetails": "View details",
     "downloadPdf": "Download PDF",
@@ -820,6 +840,15 @@
       "phone": "Phone",
       "gender": "Gender",
       "university": "University / Profession"
+    },
+    "photo": {
+      "title": "Profile photo",
+      "hint": "JPEG, PNG or WebP. Only you can see it.",
+      "change": "Change photo",
+      "remove": "Remove",
+      "saved": "Photo saved.",
+      "removed": "Photo removed.",
+      "error": "Something went wrong, please try again."
     }
   }
 }

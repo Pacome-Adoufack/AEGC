@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../Url";
+import Pagination, { usePagination } from "../common/Pagination";
+import "../../styles/DataTable.css";
 
 // Abonnés à la newsletter.
 export default function SubscribersPanel({ token, flash, openConfirm, onChange }) {
     const [subscribers, setSubscribers] = useState(null);
+    const pager = usePagination(subscribers || [], 20);
 
     useEffect(() => {
         fetch(`${API_BASE_URL}/subscribe`, { headers: { Authorization: `Bearer ${token}` } })
@@ -35,32 +38,39 @@ export default function SubscribersPanel({ token, flash, openConfirm, onChange }
             {subscribers.length === 0 ? (
                 <p className="adm-empty">Aucun abonné pour le moment.</p>
             ) : (
-                <div className="subscribers-table">
-                    <table>
-                        <thead><tr><th>Nom</th><th>Prénom</th><th>Email</th><th>Inscrit le</th><th aria-label="Actions"></th></tr></thead>
-                        <tbody>
-                            {subscribers.map((s) => (
-                                <tr key={s._id}>
-                                    <td>{s.name}</td>
-                                    <td>{s.lastName}</td>
-                                    <td>{s.email}</td>
-                                    <td>{new Date(s.createdAt).toLocaleDateString("fr-FR")}</td>
-                                    <td>
-                                        <button
-                                            className="btn-delete"
-                                            aria-label={`Supprimer ${s.email}`}
-                                            onClick={() => openConfirm({
-                                                title: "Supprimer l'abonné",
-                                                message: `Désinscrire ${s.email} de la newsletter ?`,
-                                                onConfirm: () => handleDelete(s._id),
-                                            })}
-                                        >🗑️</button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                <>
+                    <div ref={pager.topRef} className="dt-wrap">
+                        <table className="dt">
+                            <thead><tr><th>Abonné</th><th>Inscrit le</th><th aria-label="Actions"></th></tr></thead>
+                            <tbody>
+                                {pager.pageItems.map((s) => (
+                                    <tr key={s._id}>
+                                        <td>
+                                            <span className="dt-main">{[s.name, s.lastName].filter(Boolean).join(" ") || "—"}</span>
+                                            <span className="dt-sub">{s.email}</span>
+                                        </td>
+                                        <td className="dt-nowrap">{new Date(s.createdAt).toLocaleDateString("fr-FR")}</td>
+                                        <td>
+                                            <button
+                                                className="dt-link dt-link--danger"
+                                                aria-label={`Supprimer ${s.email}`}
+                                                onClick={() => openConfirm({
+                                                    title: "Supprimer l'abonné",
+                                                    message: `Désinscrire ${s.email} de la newsletter ?`,
+                                                    onConfirm: () => handleDelete(s._id),
+                                                })}
+                                            >
+                                                Supprimer
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    <Pagination page={pager.page} pageCount={pager.pageCount} total={pager.total}
+                        from={pager.from} to={pager.to} onChange={pager.goTo} unit="abonnés" />
+                </>
             )}
         </div>
     );

@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { API_BASE_URL } from "../Url";
 import { getAuthToken } from "../../utils/auth";
 import CommitteeFormModal from "./CommitteeFormModal";
+import Pagination, { usePagination } from "../common/Pagination";
+import "@/styles/DataTable.css";
 import {
     EMPTY_FORM, SORT_OPTIONS,
     detectAcademicTitle, stripAcademicTitle, composeFullName,
@@ -183,6 +185,9 @@ function WorkingPapersCommittee() {
         return sorted;
     }, [enrichedMembers, searchTerm, categoryFilter, titleFilter, statusFilter, sortBy, canManage]);
 
+    // Retour à la page 1 dès qu'un filtre ou le tri change.
+    const pager = usePagination(filteredMembers, 20, [searchTerm, categoryFilter, titleFilter, statusFilter, sortBy].join("|"));
+
     if (loading) return <div className="loading">{t("workingPapers.loading")}</div>;
 
     return (
@@ -255,57 +260,81 @@ function WorkingPapersCommittee() {
                 </button>
             </div>
 
-            {/* Grille membres */}
-            <div className="committee-grid" style={{ marginBottom: "1.25rem" }}>
+            {/* Liste des membres */}
+            <div ref={pager.topRef}>
                 {filteredMembers.length === 0 ? (
                     <div className="no-submissions"><p>{t("workingPapers.noMatchingMembers")}</p></div>
                 ) : (
-                    filteredMembers.map((member) => (
-                        <div
-                            key={member._id}
-                            className="committee-card committee-card-clickable"
-                            role="button" tabIndex={0}
-                            onClick={() => setSelectedMember(member)}
-                            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedMember(member); } }}
-                        >
-                            <div className="committee-card-head">
-                                <div>
-                                    <h3 className="committee-name">{member.cleanName || member.fullName}</h3>
-                                    <div className="committee-tags">
-                                        {member.detectedTitle && <span className="committee-tag committee-tag-title">{member.detectedTitle}</span>}
-                                        {member.roleTitle && <span className="committee-tag">{member.roleTitle}</span>}
-                                    </div>
-                                </div>
-                                <span className={`sub-status ${member.isActive ? "status-acceptee" : "status-rejetee"}`}>
-                                    {member.isActive ? t("workingPapers.activeStatus") : t("workingPapers.inactiveStatus")}
-                                </span>
-                            </div>
-                            <div className="committee-card-body">
-                                <div className="committee-meta-item"><strong>{t("workingPapers.fullName")}</strong><p>{member.fullName}</p></div>
-                                {member.affiliation && <div className="committee-meta-item"><strong>{t("workingPapers.institution")}</strong><p>{member.affiliation}</p></div>}
-                                {member.email && (
-                                    <div className="committee-meta-item">
-                                        <strong>Email</strong>
-                                        <p><a href={`mailto:${member.email}`} onClick={(e) => e.stopPropagation()}>{member.email}</a></p>
-                                    </div>
-                                )}
-                                {member.profileLink && (
-                                    <div className="committee-meta-item">
-                                        <strong>{t("workingPapers.profileLink")}</strong>
-                                        <p><a href={member.profileLink} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{t("workingPapers.openProfile")}</a></p>
-                                    </div>
-                                )}
-                            </div>
-                            {canManage && (
-                                <div className="committee-card-actions">
-                                    <button className="btn btn-secondary btn-small" onClick={(e) => { e.stopPropagation(); handleEdit(member); }}>Modifier</button>
-                                    <button className="btn btn-danger btn-small" onClick={(e) => { e.stopPropagation(); setDeleteCandidate(member); }} disabled={saving}>Supprimer</button>
-                                </div>
-                            )}
-                        </div>
-                    ))
+                    <div className="dt-wrap">
+                        <table className="dt">
+                            <thead>
+                                <tr>
+                                    <th>{t("workingPapers.fullName")}</th>
+                                    <th>{t("workingPapers.category")}</th>
+                                    <th>{t("workingPapers.institution")}</th>
+                                    <th>Email</th>
+                                    <th>{t("workingPapers.profileLink")}</th>
+                                    {canManage && <th>{t("workingPapers.status")}</th>}
+                                    {canManage && <th aria-label="Actions"></th>}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {pager.pageItems.map((member) => (
+                                    <tr
+                                        key={member._id}
+                                        className="dt-clickable"
+                                        tabIndex={0}
+                                        onClick={() => setSelectedMember(member)}
+                                        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedMember(member); } }}
+                                    >
+                                        <td>
+                                            <span className="dt-main">{member.cleanName || member.fullName}</span>
+                                            {member.detectedTitle && <span className="dt-sub">{member.detectedTitle}</span>}
+                                        </td>
+                                        <td>{member.roleTitle || "-"}</td>
+                                        <td>{member.affiliation || "-"}</td>
+                                        <td>
+                                            {member.email
+                                                ? <a href={`mailto:${member.email}`} onClick={(e) => e.stopPropagation()}>{member.email}</a>
+                                                : "-"}
+                                        </td>
+                                        <td className="dt-nowrap">
+                                            {member.profileLink
+                                                ? <a href={member.profileLink} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{t("workingPapers.openProfile")}</a>
+                                                : "-"}
+                                        </td>
+                                        {canManage && (
+                                            <td>
+                                                <span className={`dt-status ${member.isActive ? "is-on" : "is-off"}`}>
+                                                    {member.isActive ? t("workingPapers.activeStatus") : t("workingPapers.inactiveStatus")}
+                                                </span>
+                                            </td>
+                                        )}
+                                        {canManage && (
+                                            <td>
+                                                <div className="dt-actions">
+                                                    <button className="dt-link" onClick={(e) => { e.stopPropagation(); handleEdit(member); }}>Modifier</button>
+                                                    <button className="dt-link dt-link--danger" onClick={(e) => { e.stopPropagation(); setDeleteCandidate(member); }} disabled={saving}>Supprimer</button>
+                                                </div>
+                                            </td>
+                                        )}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
             </div>
+            <Pagination
+                page={pager.page}
+                pageCount={pager.pageCount}
+                total={pager.total}
+                from={pager.from}
+                to={pager.to}
+                onChange={pager.goTo}
+                unit="membres"
+            />
+            <div style={{ marginBottom: "1.25rem" }} />
 
             {/* Fiche détail */}
             {selectedMember && (

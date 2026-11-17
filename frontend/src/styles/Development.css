@@ -1,12 +1,53 @@
-.journal-notice {
-    background: #fef3c7; /* jaune clair */
-    color: #92400e; /* brun foncé */
-    padding: 15px 20px;
-    border-radius: 8px;
-    font-size: 20px;
-    margin: 20px auto;
+.dev-page {
+    display: flex;
+    justify-content: center;
+    padding: 4rem 1rem;
+}
+
+.dev-card {
+    width: 100%;
+    max-width: 38rem;
+    padding: 2.5rem 2rem;
     text-align: center;
-    max-width: 700px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  }
-  
+    background: #fff;
+    border: 1px solid var(--aegc-line, #e1e7ee);
+    border-radius: 10px;
+}
+
+.dev-eyebrow {
+    margin: 0 0 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--aegc-muted, #6a7684);
+}
+
+.dev-card h1 {
+    margin: 0 0 1rem;
+    font-size: 1.6rem;
+    color: var(--aegc-ink, #14212e);
+}
+
+.dev-text {
+    margin: 0 0 1.75rem;
+    line-height: 1.6;
+    color: var(--aegc-text, #3b4856);
+}
+
+.dev-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.dev-links a {
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    font-size: 0.925rem;
+    text-decoration: none;
+}
+
+.dev-link-primary { background: var(--aegc-blue, #1a5fa6); color: #fff; }
+.dev-link-secondary { border: 1px solid var(--aegc-line, #e1e7ee); color: var(--aegc-ink, #14212e); }

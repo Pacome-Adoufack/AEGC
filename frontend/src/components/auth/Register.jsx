@@ -95,25 +95,25 @@ export default function Register() {
           {/* Nom + Prénom */}
           <div className="reg-grid-2">
             <div className="reg-field">
-              <label htmlFor="name" className="reg-label">{t("auth.lastName")}</label>
+              <label htmlFor="name" className="reg-label">{t("auth.lastName")}<span className="reg-required" aria-hidden="true"> *</span></label>
               <input className="reg-input" type="text" id="name" name="name" value={data.name} onChange={handleChange} placeholder="Dupont" required />
             </div>
             <div className="reg-field">
-              <label htmlFor="firstName" className="reg-label">{t("auth.firstName")}</label>
+              <label htmlFor="firstName" className="reg-label">{t("auth.firstName")}<span className="reg-required" aria-hidden="true"> *</span></label>
               <input className="reg-input" type="text" id="firstName" name="firstName" value={data.firstName} onChange={handleChange} placeholder="Jean" required />
             </div>
           </div>
 
           {/* Email */}
           <div className="reg-field">
-            <label htmlFor="email" className="reg-label">{t("auth.email")}</label>
+            <label htmlFor="email" className="reg-label">{t("auth.email")}<span className="reg-required" aria-hidden="true"> *</span></label>
             <input className="reg-input" type="email" id="email" name="email" value={data.email} onChange={handleChange} placeholder="jean.dupont@example.com" required />
           </div>
 
           {/* Sexe + Pays */}
           <div className="reg-grid-2">
             <div className="reg-field">
-              <label htmlFor="gender" className="reg-label">{t("auth.gender")}</label>
+              <label htmlFor="gender" className="reg-label">{t("auth.gender")}<span className="reg-required" aria-hidden="true"> *</span></label>
               <select className="reg-select" id="gender" name="gender" value={data.gender} onChange={handleChange} required>
                 <option value="">{t("auth.select")}</option>
                 <option value="Masculin">{t("auth.male")}</option>
@@ -121,7 +121,7 @@ export default function Register() {
               </select>
             </div>
             <div className="reg-field">
-              <label htmlFor="country" className="reg-label">{t("auth.country")}</label>
+              <label htmlFor="country" className="reg-label">{t("auth.country")}<span className="reg-required" aria-hidden="true"> *</span></label>
               <select className="reg-select" id="country" name="country" value={data.country} onChange={handleChange} required>
                 <option value="">{t("auth.select")}</option>
                 {COUNTRIES.map((c) => (
@@ -133,7 +133,7 @@ export default function Register() {
 
           {/* Téléphone */}
           <div className="reg-field">
-            <label htmlFor="telefonNummer" className="reg-label">{t("auth.phone")}</label>
+            <label htmlFor="telefonNummer" className="reg-label">{t("auth.phone")}<span className="reg-required" aria-hidden="true"> *</span></label>
             <div className="reg-phone">
               {selectedCountry && (
                 <span className="reg-phone-code">{selectedCountry.callingCode}</span>
@@ -154,18 +154,18 @@ export default function Register() {
           {/* Ville + Université */}
           <div className="reg-grid-2">
             <div className="reg-field">
-              <label htmlFor="city" className="reg-label">{t("auth.city")}</label>
+              <label htmlFor="city" className="reg-label">{t("auth.city")}<span className="reg-required" aria-hidden="true"> *</span></label>
               <input className="reg-input" type="text" id="city" name="city" value={data.city} onChange={handleChange} placeholder="Yaoundé" required />
             </div>
             <div className="reg-field">
-              <label htmlFor="university" className="reg-label">{t("auth.institution")}</label>
+              <label htmlFor="university" className="reg-label">{t("auth.institution")}<span className="reg-required" aria-hidden="true"> *</span></label>
               <input className="reg-input" type="text" id="university" name="university" value={data.university} onChange={handleChange} placeholder="Université de Yaoundé II" required />
             </div>
           </div>
 
           {/* Mot de passe */}
           <div className="reg-field">
-            <label htmlFor="password" className="reg-label">{t("auth.password")}</label>
+            <label htmlFor="password" className="reg-label">{t("auth.password")}<span className="reg-required" aria-hidden="true"> *</span></label>
             <div className="reg-password-wrapper">
               <input
                 className="reg-input"
@@ -200,6 +200,8 @@ export default function Register() {
             />
             <span>{t("auth.newsletterConsent")}</span>
           </label>
+
+          <p className="reg-required-note">* {t("auth.requiredFields")}</p>
 
           <button type="submit" className="reg-submit">{t("auth.submitRegister")}</button>
         </form>

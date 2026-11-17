@@ -123,7 +123,7 @@ export default function DevDashboard() {
                 )}
 
                 {activeTab === "memberships" && (
-                    <DevMembershipsTab token={token} setMessage={setMessage} setActiveTab={setActiveTab} />
+                    <DevMembershipsTab token={token} setMessage={setMessage} />
                 )}
 
                 {activeTab === "committee" && (

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { API_BASE_URL } from "../Url";
+import Avatar from "../common/Avatar";
+import { uploadAvatar, removeAvatar } from "../../utils/avatar";
 import "../../styles/InfoPersonelle.css";
 
 const InfoPersonelle = () => {
@@ -17,6 +19,37 @@ const InfoPersonelle = () => {
   const [saveMsg, setSaveMsg] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [editBuffer, setEditBuffer] = useState(storedUser);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoMsg, setPhotoMsg] = useState('');
+
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoBusy(true);
+    setPhotoMsg('');
+    try {
+      await uploadAvatar(file);
+      setPhotoMsg(t('profile.photo.saved'));
+    } catch (err) {
+      setPhotoMsg(err.message || t('profile.photo.error'));
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
+  const handlePhotoRemove = async () => {
+    setPhotoBusy(true);
+    setPhotoMsg('');
+    try {
+      await removeAvatar();
+      setPhotoMsg(t('profile.photo.removed'));
+    } catch {
+      setPhotoMsg(t('profile.photo.error'));
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   useEffect(() => {
     const token = localStorage.getItem('token') || sessionStorage.getItem('token');
@@ -89,7 +122,7 @@ const InfoPersonelle = () => {
       localStorage.setItem('user', JSON.stringify(editBuffer));
       setSaveMsg('saved');
       setIsEditing(false);
-    } catch (err) {
+    } catch {
       setSaveMsg('error');
     } finally {
       setSaving(false);
@@ -171,6 +204,28 @@ const InfoPersonelle = () => {
         )}
       </div>
 
+      {/* Photo de profil */}
+      <div className="ip-card ip-photo-card">
+        <Avatar
+          size={88}
+          fallback={<div className="ip-photo-placeholder" aria-hidden="true">{(user?.firstName?.[0] || '') + (user?.name?.[0] || '')}</div>}
+        />
+        <div className="ip-photo-body">
+          <h2 className="ip-card-title">{t('profile.photo.title')}</h2>
+          <p className="ip-photo-hint">{t('profile.photo.hint')}</p>
+          <div className="ip-photo-actions">
+            <label className={`ip-btn ip-btn--outline ip-photo-pick${photoBusy ? ' is-disabled' : ''}`}>
+              {t('profile.photo.change')}
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} disabled={photoBusy} hidden />
+            </label>
+            <button type="button" className="ip-btn ip-btn--ghost" onClick={handlePhotoRemove} disabled={photoBusy}>
+              {t('profile.photo.remove')}
+            </button>
+          </div>
+          {photoMsg && <p className="ip-photo-msg" role="status">{photoMsg}</p>}
+        </div>
+      </div>
+
       {/* Informations personnelles */}
       <div className="ip-card">
         <div className="ip-card-header">
@@ -202,11 +257,22 @@ const InfoPersonelle = () => {
                 { labelKey: 'university', name: 'university', type: 'text' },
               ].map(({ labelKey, name, type }) => (
                 <div className="ip-field" key={name}>
-                  <label>{t(`profile.fields.${labelKey}`)}</label>
-                  <input type={type} name={name} value={editBuffer?.[name] || ''} onChange={handleChange} />
+                  <label>
+                    {t(`profile.fields.${labelKey}`)}
+                    {name !== 'email' && <span className="ip-required" aria-hidden="true"> *</span>}
+                  </label>
+                  <input
+                    type={type}
+                    name={name}
+                    value={editBuffer?.[name] || ''}
+                    onChange={handleChange}
+                    required={name !== 'email'}
+                    disabled={name === 'email'}
+                  />
                 </div>
               ))}
             </div>
+            <p className="ip-required-note">* {t('auth.requiredFields')}</p>
             <div className="ip-form-footer">
               {saveMsg && (
                   <span className={`ip-save-msg ${saveMsg === 'error' ? 'ip-save-msg--error' : 'ip-save-msg--ok'}`}>

@@ -34,7 +34,13 @@ function Subscribe() {
       .then((res) => {
         if (!res.ok) {
           return res.text().then((text) => {
-            throw new Error(text);
+            let reason = text;
+            try {
+              reason = JSON.parse(text).error || text;
+            } catch {
+              // réponse qui n'est pas du JSON : on garde le texte brut
+            }
+            throw new Error(reason);
           });
         }
         return res.json();
