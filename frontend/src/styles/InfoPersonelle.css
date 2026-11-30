@@ -282,7 +282,7 @@
 
 .ip-photo-card { display: flex; align-items: center; gap: 1.25rem; }
 .ip-photo-placeholder {
-  display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%;
+  flex: none; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%;
   background: #eef2f7; color: #1a5fa6; font-size: 1.6rem; font-weight: 700; text-transform: uppercase;
 }
 .ip-photo-body { min-width: 0; }

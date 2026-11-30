@@ -18,6 +18,7 @@
 .oc-tree { display: flex; flex-direction: column; align-items: center; }
 
 .oc-card {
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
@@ -32,7 +33,7 @@
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 .oc-card:hover { border-color: var(--aegc-blue, #1a5fa6); box-shadow: 0 2px 10px rgba(20, 33, 46, 0.08); }
-.oc-card:focus-visible { outline: 2px solid var(--aegc-blue, #1a5fa6); outline-offset: 2px; }
+.oc-card:focus-within { outline: 2px solid var(--aegc-blue, #1a5fa6); outline-offset: 2px; }
 .oc-card--featured { border-color: var(--aegc-blue, #1a5fa6); border-width: 2px; }
 
 .oc-avatar {
@@ -51,7 +52,14 @@
 
 .oc-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 
-.oc-body { display: flex; flex-direction: column; min-width: 0; }
+.oc-body { display: flex; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; }
+.oc-body::after { content: ""; position: absolute; inset: 0; }
+
+.oc-avatar--zoom { position: relative; z-index: 1; padding: 0; border: 0; cursor: zoom-in; }
+.oc-avatar--zoom:hover { box-shadow: 0 0 0 3px var(--aegc-blue, #1a5fa6); }
+.oc-avatar--zoom:focus-visible { outline: 2px solid var(--aegc-blue, #1a5fa6); outline-offset: 2px; }
+
+.oc-loading { text-align: center; min-height: 50vh; }
 .oc-role { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--aegc-muted, #6a7684); }
 .oc-name { margin-top: 0.15rem; font-weight: 600; color: var(--aegc-ink, #14212e); }
 .oc-title { margin-top: 0.2rem; font-size: 0.82rem; line-height: 1.4; color: var(--aegc-text, #3b4856); }

@@ -339,7 +339,7 @@ function MySubmissions() {
                     </div>
                 )}
 
-                <MyFellowshipSection onLoaded={setArefCount} />
+                <MyFellowshipSection onLoaded={setArefCount} openConfirm={openConfirm} />
 
             </div>
             <ConfirmDialog

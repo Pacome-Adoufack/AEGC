@@ -27,7 +27,7 @@ const STYLE_OF = {
 };
 
 // Section « Mes candidatures AREF » de la page Mes soumissions.
-export default function MyFellowshipSection({ onLoaded }) {
+export default function MyFellowshipSection({ onLoaded, openConfirm }) {
     const token = getAuthToken();
     const location = useLocation();
     const [apps, setApps] = useState(null);
@@ -58,6 +58,30 @@ export default function MyFellowshipSection({ onLoaded }) {
         setError("");
         try { await openProtectedFile(path, token); } catch (e) { setError(e.message); }
     };
+
+    const askWithdraw = (a) =>
+        openConfirm({
+            title: "Retirer ma candidature",
+            message: ["retenu", "non_retenu"].includes(a.status)
+                ? `Votre dossier PDF et votre date de naissance seront supprimés. La décision étant prise, l'AEGC conserve une trace : nom, institution, niveau d'études et résultat.`
+                : `Votre candidature à « ${a.call?.title || "cet appel"} » et votre dossier PDF seront définitivement supprimés. Vous ne pourrez candidater à nouveau que si l'appel est encore ouvert.`,
+            onConfirm: async () => {
+                setError("");
+                setFlash("");
+                try {
+                    const res = await fetch(`${API_BASE_URL}/api/fellowship/applications/${a._id}`, {
+                        method: "DELETE",
+                        headers: { Authorization: `Bearer ${token}` },
+                    });
+                    const payload = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(payload.error || "Suppression impossible");
+                    setFlash("Candidature retirée.");
+                    load();
+                } catch (e) {
+                    setError(e.message);
+                }
+            },
+        });
 
     // Rien à montrer à qui n'a jamais candidaté : la page reste celle des working papers.
     if (apps === null || (apps.length === 0 && !flash)) return null;
@@ -105,6 +129,9 @@ export default function MyFellowshipSection({ onLoaded }) {
                                         {a.status === "complement_demande" ? "Envoyer le complément" : "Modifier"}
                                     </button>
                                 )}
+                                <button className="btn btn-link btn-small" style={{ color: "#b91c1c" }} onClick={() => askWithdraw(a)}>
+                                    Retirer ma candidature
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -125,8 +152,6 @@ export default function MyFellowshipSection({ onLoaded }) {
 
 function EditModal({ app, token, onClose, onSaved }) {
     const [form, setForm] = useState({
-        firstName: app.firstName,
-        lastName: app.lastName,
         birthDate: app.birthDate ? String(app.birthDate).slice(0, 10) : "",
         educationLevel: app.educationLevel,
         institution: app.institution,
@@ -186,10 +211,7 @@ function EditModal({ app, token, onClose, onSaved }) {
                     )}
                     <form className="aref-form" onSubmit={submit}>
                         {error && <div className="aref-error" role="alert">{error}</div>}
-                        <div className="form-row">
-                            <div className="form-group"><label>Prénom</label><input type="text" required value={form.firstName} onChange={set("firstName")} /></div>
-                            <div className="form-group"><label>Nom</label><input type="text" required value={form.lastName} onChange={set("lastName")} /></div>
-                        </div>
+                        <p>Candidature au nom de <strong>{app.firstName} {app.lastName}</strong>.</p>
                         <div className="form-row">
                             <div className="form-group"><label>Date de naissance</label><input type="date" required value={form.birthDate} onChange={set("birthDate")} /></div>
                             <div className="form-group"><label>Niveau d&apos;études</label><input type="text" required value={form.educationLevel} onChange={set("educationLevel")} /></div>

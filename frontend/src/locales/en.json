@@ -149,24 +149,35 @@
     "developedBy": "Website developed by"
   },
   "contact": {
-    "title": "Contact form",
-    "email": "Email address",
-    "subject": "Subject:",
-    "chooseSubject": "Select the subject of your message",
+    "title": "Contact us",
+    "email": "Your email address",
+    "subject": "Subject",
     "support": "Request for assistance",
     "feedback": "Feedback",
     "profileChange": "Change profile",
     "profileDelete": "Delete profile",
     "custom": "Other (please specify)",
     "customPlaceholder": "Please specify the subject",
-    "message": "Your message:",
+    "message": "Your message",
     "messagePlaceholder": "Describe your request...",
     "send": "Send",
     "invalidEmail": "Please enter a valid email address.",
     "sent": "Message sent successfully!",
-    "unknownError": "Unknown error.",
     "sendError": "Error sending the message.",
-    "developedBy": "Website developed by"
+    "developedBy": "Website developed by",
+    "intro": "A question about the association, membership or an open call? Write to the AEGC team.",
+    "formTitle": "Send a message",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone",
+    "addressLabel": "Address",
+    "address": "P.O. Box, Yaoundé, Cameroon",
+    "whatsapp": "WhatsApp channel",
+    "requiredSubject": "Choose a subject for your message.",
+    "requiredCustom": "Specify the subject of your message.",
+    "requiredMessage": "Write your message.",
+    "sending": "Sending…",
+    "sentDetail": "Your message has been saved for the AEGC team to read.",
+    "sendAnother": "Send another message"
   },
   "workingPapers": {
     "platform": "Research platform",
@@ -395,7 +406,9 @@
     "title": "Global research"
   },
   "ethics": {
-    "title": "Ethics"
+    "title": "Ethics",
+    "comingSoon": "The association’s code of ethics will be published soon.",
+    "contact": "Contact us"
   },
   "committees": {
     "title": "Committees"
@@ -574,6 +587,8 @@
     "download": "Download PDF"
   },
   "organization": {
+    "enlargePhoto": "Enlarge the photo of {{name}}",
+    "closePhoto": "Close photo",
     "title": "AEGC EXECUTIVE BOARD MEMBERS",
     "president": "President",
     "vicePresident": "Vice-President",

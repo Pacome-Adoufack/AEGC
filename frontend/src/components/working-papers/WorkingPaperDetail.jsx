@@ -52,6 +52,9 @@ function WorkingPaperDetail() {
         return <div className="error">{t("workingPapers.notFound")}</div>;
     }
 
+    // Un appel dont la date limite est passée est clôturé, même si son statut n'a pas été changé.
+    const isOpen = wp.status === "ouvert" && !isDeadlinePassed(wp.deadline);
+
     return (
         <div className="wp-detail-container">
             <div className="wp-detail-inner">
@@ -64,8 +67,8 @@ function WorkingPaperDetail() {
                         <h1>{wp.title}</h1>
                         {wp.subtitle && <p className="wp-detail-subtitle">{wp.subtitle}</p>}
                     </div>
-                    <span className={`wp-status ${wp.status === "ouvert" ? "open" : "closed"}`}>
-                        {wp.status === "ouvert" ? t("workingPapers.open") : t("workingPapers.closed")}
+                    <span className={`wp-status ${isOpen ? "open" : "closed"}`}>
+                        {isOpen ? t("workingPapers.open") : t("workingPapers.closed")}
                     </span>
                 </div>
 
@@ -86,8 +89,8 @@ function WorkingPaperDetail() {
                     </div>
                     <div className="meta-item">
                         <strong>{t("workingPapers.status")}</strong>
-                        <p style={{ color: wp.status === "ouvert" ? "#059669" : "#dc2626", fontWeight: 600 }}>
-                            {wp.status === "ouvert" ? t("workingPapers.open") : t("workingPapers.closed")}
+                        <p style={{ color: isOpen ? "#059669" : "#dc2626", fontWeight: 600 }}>
+                            {isOpen ? t("workingPapers.open") : t("workingPapers.closed")}
                         </p>
                     </div>
                     <div className="meta-item">
@@ -173,7 +176,7 @@ function WorkingPaperDetail() {
                     </div>
                 )}
 
-                {isDeadlinePassed(wp.deadline) ? (
+                {!isOpen ? (
                     <div className="deadline-passed-notice">
                         <p>{t("workingPapers.deadlinePassed")}</p>
                         <p>{t("workingPapers.submissionsClosed")}</p>

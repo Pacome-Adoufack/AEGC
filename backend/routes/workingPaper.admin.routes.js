@@ -15,6 +15,7 @@ import {
   TERMINAL_STATUSES,
   STATUS_FILTER_MAP,
 } from "./workingPaper.utils.js";
+import { notifySubmissionAuthor } from "../services/submissionMailer.js";
 
 const router = express.Router();
 
@@ -393,8 +394,10 @@ router.patch("/admin/submissions/:id/status", authMiddleware, requireRole(["disp
       return res.status(403).json({ error: "Accès non autorisé" });
     }
 
+    const changed = normalizeSubmissionStatus(submission.status) !== normalizedStatus;
     submission.status = normalizedStatus;
     await submission.save();
+    if (changed) notifySubmissionAuthor(submission, "status", { status: normalizedStatus });
     res.json({ message: "Statut mis à jour", submission });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -414,6 +417,7 @@ router.post("/admin/submissions/:id/comments", authMiddleware, requireRole(["dis
 
     submission.adminComments.push({ comment, commentedBy: req.user._id });
     await submission.save();
+    notifySubmissionAuthor(submission, "comment");
     res.json({ message: "Commentaire ajouté", submission });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -457,6 +461,7 @@ router.post("/admin/submissions/:id/revision-request", authMiddleware, requireRo
     submission.status = "revision_requise";
     submission.isPublicInHistory = false;
     await submission.save();
+    notifySubmissionAuthor(submission, "revision");
 
     const savedSubmission = await Submission.findById(submission._id)
       .populate("workingPaper", "title")

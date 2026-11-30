@@ -17,20 +17,7 @@ export default function Login({ setIsLoggedIn }) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    const newData = { ...data, [name]: value };
-
-    if (name === "email") {
-      const savedCredentials = JSON.parse(localStorage.getItem("savedCredentials") || "{}");
-      if (savedCredentials[value]) {
-        newData.password = savedCredentials[value];
-        setRememberMe(true);
-      } else {
-        newData.password = "";
-        setRememberMe(false);
-      }
-    }
-
-    setData(newData);
+    setData({ ...data, [name]: value });
   };
 
   const handleSubmit = (e) => {
@@ -61,16 +48,10 @@ export default function Login({ setIsLoggedIn }) {
           localStorage.setItem("token", dataRes.token);
           localStorage.setItem("isLoggedIn", "true");
           localStorage.setItem("userRole", userRole);
-          const saved = JSON.parse(localStorage.getItem("savedCredentials") || "{}");
-          saved[data.email] = data.password;
-          localStorage.setItem("savedCredentials", JSON.stringify(saved));
         } else {
           sessionStorage.setItem("token", dataRes.token);
           sessionStorage.setItem("isLoggedIn", "true");
           sessionStorage.setItem("userRole", userRole);
-          const saved = JSON.parse(localStorage.getItem("savedCredentials") || "{}");
-          delete saved[data.email];
-          localStorage.setItem("savedCredentials", JSON.stringify(saved));
         }
 
         setTimeout(() => navigate(redirectPath), 1500);
@@ -104,6 +85,7 @@ export default function Login({ setIsLoggedIn }) {
               type="email"
               id="email"
               name="email"
+              autoComplete="username"
               value={data.email}
               onChange={handleChange}
               placeholder="jean.dupont@example.com"

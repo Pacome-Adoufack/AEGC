@@ -166,6 +166,31 @@ function ApplicationForm({ call }) {
         return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
     }, [token]);
 
+    // Une seule candidature par appel : on prévient avant que le formulaire soit rempli.
+    const [alreadyApplied, setAlreadyApplied] = useState(null);
+    useEffect(() => {
+        if (!token) return;
+        fetch(`${API_BASE_URL}/api/fellowship/my-applications`, { headers: { Authorization: `Bearer ${token}` } })
+            .then((r) => r.json())
+            .then((d) => setAlreadyApplied((d.data || []).some((a) => a.call?._id === call._id)))
+            .catch(() => setAlreadyApplied(false)); // le serveur refuse de toute façon les doublons
+    }, [token, call._id]);
+
+    // Ce que le compte connaît déjà n'est pas redemandé ; l'institution reste modifiable.
+    const [profile, setProfile] = useState(null);
+    useEffect(() => {
+        if (!token) return;
+        fetch(`${API_BASE_URL}/api/user/profile`, { headers: { Authorization: `Bearer ${token}` } })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+                const user = d?.user || {};
+                setProfile(user);
+                setForm((f) => ({ ...f, institution: f.institution || user.university || "" }));
+            })
+            .catch(() => setProfile({}));
+    }, [token]);
+    const knownName = profile?.firstName && profile?.name ? `${profile.firstName} ${profile.name}` : null;
+
     const maxMb = call.limits?.maxFileMb || 10;
     const maxPages = call.limits?.maxPages || 8;
 
@@ -182,8 +207,17 @@ function ApplicationForm({ call }) {
         );
     }
 
-    if (hasPhoto === null) {
+    if (hasPhoto === null || alreadyApplied === null || profile === null) {
         return <div className="aref-form"><p className="aref-hint">Chargement…</p></div>;
+    }
+    if (alreadyApplied) {
+        return (
+            <div className="aref-form">
+                <h3>Candidature déjà déposée</h3>
+                <p>Vous avez déjà candidaté à cet appel. Suivez ou modifiez votre dossier dans vos soumissions.</p>
+                <Link className="btn btn-primary" to="/my-submissions">Voir ma candidature</Link>
+            </div>
+        );
     }
     if (hasPhoto === false) {
         return (
@@ -245,10 +279,17 @@ function ApplicationForm({ call }) {
             <h3>Candidater</h3>
             {error && <div className="aref-error" role="alert">{error}</div>}
 
-            <div className="form-row">
-                <div className="form-group"><label>Prénom <span className="aref-req">*</span></label><input type="text" required value={form.firstName} onChange={set("firstName")} /></div>
-                <div className="form-group"><label>Nom <span className="aref-req">*</span></label><input type="text" required value={form.lastName} onChange={set("lastName")} /></div>
-            </div>
+            {knownName ? (
+                <p>
+                    Vous candidatez en tant que <strong>{knownName}</strong>.{" "}
+                    <Link to="/informations personnelles">Corriger dans mon profil</Link>
+                </p>
+            ) : (
+                <div className="form-row">
+                    <div className="form-group"><label>Prénom <span className="aref-req">*</span></label><input type="text" required value={form.firstName} onChange={set("firstName")} /></div>
+                    <div className="form-group"><label>Nom <span className="aref-req">*</span></label><input type="text" required value={form.lastName} onChange={set("lastName")} /></div>
+                </div>
+            )}
             <div className="form-row">
                 <div className="form-group"><label>Date de naissance <span className="aref-req">*</span></label><input type="date" required value={form.birthDate} onChange={set("birthDate")} /></div>
                 <div className="form-group"><label>Niveau d&apos;études <span className="aref-req">*</span></label><input type="text" required placeholder="Ex. Master 2, Doctorat" value={form.educationLevel} onChange={set("educationLevel")} /></div>
@@ -270,7 +311,8 @@ function ApplicationForm({ call }) {
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                 <span>
                     J&apos;accepte que l&apos;AEGC traite mon dossier de candidature (y compris la lettre de recommandation)
-                    pour l&apos;évaluer. Il ne sera conservé que le temps nécessaire à cette évaluation. <span className="aref-req">*</span>
+                    pour l&apos;évaluer. Une fois la décision prise, l&apos;AEGC garde une trace (nom, institution, niveau
+                    d&apos;études, résultat), même si je retire ma candidature. <span className="aref-req">*</span>
                 </span>
             </label>
 

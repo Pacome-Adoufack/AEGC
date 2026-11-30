@@ -2,7 +2,7 @@
 import { useTranslation } from "react-i18next";
 import "@/styles/Footer.css";
 import logo from "@/assets/logo.png";
-import { FaFacebook, FaLinkedin, FaTwitter, FaWhatsapp } from "react-icons/fa";
+import { FaLinkedin, FaWhatsapp } from "react-icons/fa";
 
 function Footer() {
   const { t } = useTranslation();
@@ -43,7 +43,6 @@ function Footer() {
             <ul>
               <li><a href="/register">{t("footer.createAccount")}</a></li>
               <li><a href="/login">{t("footer.login")}</a></li>
-              <li><a href="/forgotpassword">{t("footer.forgotPassword")}</a></li>
               <li><a href="/my-submissions">{t("footer.submissions")}</a></li>
               <li><a href="/contact">{t("footer.contact")}</a></li>
             </ul>
@@ -74,18 +73,6 @@ function Footer() {
                   <FaLinkedin size={18} color="white" />
                 </span>
                 LinkedIn
-              </a>
-              <a href="#" className="footer-social-item">
-                <span className="footer-social-icon facebook">
-                  <FaFacebook size={18} color="white" />
-                </span>
-                Facebook
-              </a>
-              <a href="#" className="footer-social-item">
-                <span className="footer-social-icon twitter">
-                  <FaTwitter size={18} color="white" />
-                </span>
-                Twitter / X
               </a>
             </div>
           </div>

@@ -45,4 +45,4 @@ backend/uploads/**
 *.env.backup
 
 # Sensitive local docs
-docs/DEV_CREDENTIALS.md
+docs/

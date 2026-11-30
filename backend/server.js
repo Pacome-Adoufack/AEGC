@@ -27,6 +27,7 @@ import newsletterRoutes from "./routes/newsletter.routes.js";
 import fellowshipRoutes from "./routes/fellowship.routes.js";
 import fellowshipAdminRoutes from "./routes/fellowship.admin.routes.js";
 import avatarRoutes from "./routes/avatar.routes.js";
+import boardRoutes from "./routes/board.routes.js";
 
 const app = express();
 const isProduction = process.env.NODE_ENV === "production";
@@ -99,6 +100,7 @@ app.use("/", newsletterRoutes);
 app.use("/", fellowshipRoutes);
 app.use("/", fellowshipAdminRoutes);
 app.use("/", avatarRoutes);
+app.use("/", boardRoutes);
 app.use("/", membershipAdminRoutes);
 
 app.get("/", (req, res) => {

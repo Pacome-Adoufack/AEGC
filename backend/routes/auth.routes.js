@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { Resend } from "resend";
 import User from "../models/User.js";
+import { config } from "../config/env.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
@@ -19,6 +20,17 @@ const EDITABLE_PROFILE_FIELDS = [
   "city",
   "university",
 ];
+
+// Profil du membre connecté, pour préremplir les formulaires.
+router.get("/api/user/profile", authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select("firstName name university").lean();
+    if (!user) return res.status(404).json({ error: "Utilisateur non trouvé" });
+    res.json({ user: { firstName: user.firstName, name: user.name, university: user.university } });
+  } catch {
+    res.status(500).json({ error: "Erreur serveur" });
+  }
+});
 
 // Mise à jour du profil par son propriétaire.
 // findByIdAndUpdate et non user.save() : save() revaliderait tout le document
@@ -201,7 +213,7 @@ router.post("/forgot-password", async (req, res) => {
               Tu as demandé à ce que ton mot de passe soit réinitialisé. Veuillez cliquer sur le bouton ci-dessous pour réinitialiser votre mot de passe :
             </p>
             <div style="text-align: center; margin: 30px 0;">
-              <a href="http://localhost:5173/passwort-reset/${resetPasswordToken}"
+              <a href="${config.frontendUrl}/passwort-reset/${resetPasswordToken}"
                 style="background-color: #4CAF50; color: white; padding: 14px 32px; text-decoration: none; font-size: 18px; font-weight: 600; border-radius: 8px; display: inline-block; transition: background-color 0.3s;">
                 Réinitialiser le mot de passe
               </a>

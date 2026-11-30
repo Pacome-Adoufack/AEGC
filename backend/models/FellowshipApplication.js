@@ -6,6 +6,9 @@ export const FELLOWSHIP_STATUSES = ["soumis", "en_evaluation", "complement_deman
 // lettre de recommandation, note de projet.
 export const FELLOWSHIP_FILE_FIELDS = ["dossier"];
 
+// Une fois ces décisions prises, l'AEGC garde une trace même si le candidat se retire.
+export const FELLOWSHIP_DECIDED_STATUSES = ["retenu", "non_retenu"];
+
 const storedFile = {
   originalName: String,
   storedPath: String,
@@ -34,6 +37,8 @@ const fellowshipApplicationSchema = new mongoose.Schema(
     consentAt: { type: Date, required: true },
 
     status: { type: String, enum: FELLOWSHIP_STATUSES, default: "soumis" },
+    // Retrait après décision : le dossier est effacé, la ligne reste comme trace.
+    withdrawnAt: { type: Date, default: null },
     // Message de l'admin visible par le candidat (complément demandé, motif...).
     adminMessage: { type: String, trim: true, default: "" },
     statusHistory: [

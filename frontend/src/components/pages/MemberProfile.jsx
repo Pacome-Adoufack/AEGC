@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { memberBySlug } from "../../data/boardMembers";
+import { useBoard } from "../../utils/board";
+import PortraitLightbox from "../common/PortraitLightbox";
 import "../../styles/Member.css";
 
 // **gras** dans les biographies
@@ -10,36 +11,44 @@ const renderInline = (line) =>
     part.startsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
   );
 
-// Page de profil d'un membre du bureau, alimentée par data/boardMembers.js.
+// Page de profil d'un membre du bureau.
 export default function MemberProfile() {
   const { slug } = useParams();
-  const { t, i18n } = useTranslation();
-  const member = memberBySlug(slug);
-  const lang = i18n.resolvedLanguage?.startsWith("en") ? "en" : "fr";
+  const { t } = useTranslation();
+  const { members, lang } = useBoard();
+  const [zoomed, setZoomed] = useState(false);
+  const member = members?.find((m) => m.slug === slug);
 
   if (!member) {
     return (
       <div className="relation-container">
         <div className="relation-card">
           <Link to="/organigrame" className="relation-back">&larr; {t("organization.backToChart")}</Link>
-          <p>{t("organization.notFound")}</p>
+          <p>{t(members ? "organization.notFound" : "membership.loading")}</p>
         </div>
       </div>
     );
   }
 
-  const paragraphs = member.bio ? member.bio.split("\n") : [];
+  const paragraphs = member.bio ? member.bio.split("\n").filter((p) => p.trim()) : [];
 
   return (
     <div className="relation-container">
       <div className="relation-card">
         <Link to="/organigrame" className="relation-back">&larr; {t("organization.backToChart")}</Link>
-        <h1 className="relation-title">{t(`organization.${member.role}`)}</h1>
+        <h1 className="relation-title">{member.role}</h1>
         {member.photo && (
-          <img src={member.photo} alt={member.name} className="relation-image" />
+          <button
+            type="button"
+            className="relation-zoom"
+            onClick={() => setZoomed(true)}
+            aria-label={t("organization.enlargePhoto", { name: member.name })}
+          >
+            <img src={member.photo} alt={member.name} className="relation-image" />
+          </button>
         )}
         <p className="relation-name">{member.name}</p>
-        <p className="relation-subtitle">{member.title[lang]}</p>
+        <p className="relation-subtitle">{member.title}</p>
 
         {paragraphs.length === 0 ? (
           <p className="relation-description relation-empty">{t("organization.noBio")}</p>
@@ -54,12 +63,15 @@ export default function MemberProfile() {
 
         {member.cv && (
           <div className="relation-download">
-            <a href={member.cv} download className="relation-button">
+            <a href={member.cv} download target="_blank" rel="noreferrer" className="relation-button">
               {t("organization.downloadCv")}
             </a>
           </div>
         )}
       </div>
+      {zoomed && (
+        <PortraitLightbox src={member.photo} caption={member.name} onClose={() => setZoomed(false)} />
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
-// Membres du bureau exécutif : source unique de l'organigramme et des pages de profil.
-// Pour ajouter ou modifier un membre, on ne touche qu'à ce fichier (+ une photo dans src/assets).
+// Organigramme d'origine : affiché tant que la base ne contient aucun membre.
+// Les membres se gèrent ensuite dans l'administration (Publier > Organigramme).
 // `bio` : texte brut, un retour à la ligne = un nouveau paragraphe, **gras** possible.
 // `cv` : lien du CV, ou null pour ne pas afficher le bouton.
 import photo0 from "../assets/president image.png";
@@ -181,5 +181,5 @@ export const LEGACY_PATHS = {
   "/conseiller two": "advisor-2"
 };
 
-export const memberBySlug = (slug) => BOARD_MEMBERS.find((m) => m.slug === slug);
+
 export const profilePath = (member) => `/organigrame/${member.slug}`;

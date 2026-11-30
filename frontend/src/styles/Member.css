@@ -7,16 +7,13 @@
 }
 
 .relation-card {
+  width: 100%;
   background: #ffffff;
   max-width: 850px;
   padding: 2.5rem;
   border-radius: 20px;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
-}
-
-.relation-card:hover {
-  transform: translateY(-5px);
 }
 
 .relation-title {
@@ -29,7 +26,8 @@
 
 .relation-image {
   width: 100%;
-  height: 380px;
+  height: auto;
+  max-height: 380px;
   object-fit: contain;
   border-radius: 16px;
   margin-bottom: 2rem;
@@ -76,3 +74,14 @@
 .relation-subtitle { margin: 0.25rem 0 1.75rem; text-align: center; color: #6a7684; }
 .relation-empty { text-align: center; color: #6a7684; }
 .relation-note { font-size: 0.85rem; color: #6a7684; text-align: center; }
+
+.relation-zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 2rem;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.relation-zoom .relation-image { display: block; margin-bottom: 0; }

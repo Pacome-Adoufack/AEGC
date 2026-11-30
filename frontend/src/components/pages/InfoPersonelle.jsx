@@ -208,6 +208,7 @@ const InfoPersonelle = () => {
       <div className="ip-card ip-photo-card">
         <Avatar
           size={88}
+          zoomName={[user?.firstName, user?.name].filter(Boolean).join(" ")}
           fallback={<div className="ip-photo-placeholder" aria-hidden="true">{(user?.firstName?.[0] || '') + (user?.name?.[0] || '')}</div>}
         />
         <div className="ip-photo-body">

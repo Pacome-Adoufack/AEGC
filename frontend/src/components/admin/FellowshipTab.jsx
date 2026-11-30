@@ -159,7 +159,7 @@ export default function FellowshipTab({ token, setMessage, openConfirm }) {
         });
 
     if (viewing) {
-        return <Applications call={viewing} token={token} flash={flash} onBack={() => { setViewing(null); load(); }} />;
+        return <Applications call={viewing} token={token} flash={flash} openConfirm={openConfirm} onBack={() => { setViewing(null); load(); }} />;
     }
 
     return (
@@ -247,7 +247,7 @@ export default function FellowshipTab({ token, setMessage, openConfirm }) {
     );
 }
 
-function Applications({ call, token, flash, onBack }) {
+function Applications({ call, token, flash, openConfirm, onBack }) {
     const [apps, setApps] = useState(null);
     const [filter, setFilter] = useState("");
     const [openId, setOpenId] = useState(null);
@@ -288,6 +288,21 @@ function Applications({ call, token, flash, onBack }) {
         } catch (e) { flash(`Erreur : ${e.message}`); }
     };
 
+    const askDelete = (a) =>
+        openConfirm({
+            title: "Supprimer cette candidature",
+            message: `La candidature de ${a.firstName} ${a.lastName} et son dossier PDF seront définitivement supprimés. Le candidat n'est pas prévenu.`,
+            onConfirm: async () => {
+                try {
+                    const res = await fetch(`${API_BASE_URL}/api/admin/fellowship/applications/${a._id}`, { method: "DELETE", headers });
+                    const payload = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(payload.error || "Suppression impossible");
+                    flash("Candidature supprimée");
+                    load();
+                } catch (e) { flash(`Erreur : ${e.message}`); }
+            },
+        });
+
     const shown = (apps || []).filter((a) => !filter || a.status === filter);
 
     return (
@@ -308,11 +323,16 @@ function Applications({ call, token, flash, onBack }) {
 
             {shown.map((a) => (
                 <div key={a._id} className="fw-card" style={{ marginTop: 12 }}>
-                    <ApplicantPhoto applicationId={a._id} token={token} initials={`${a.firstName?.[0] || ""}${a.lastName?.[0] || ""}`} />
+                    {!a.withdrawnAt && (
+                        <ApplicantPhoto applicationId={a._id} token={token} initials={`${a.firstName?.[0] || ""}${a.lastName?.[0] || ""}`} />
+                    )}
                     <span className={`fw-chip ${a.status}`}>{STATUS_LABELS[a.status]}</span>
                     <h2>{a.firstName} {a.lastName}</h2>
                     <p className="fw-meta">
-                        {a.applicant?.email} · né(e) le {formatDate(a.birthDate)} · {a.educationLevel} · {a.institution} · reçue le {formatDate(a.createdAt)}
+                        {a.withdrawnAt
+                            ? `Retirée par le candidat le ${formatDate(a.withdrawnAt)} (trace conservée) · `
+                            : `${a.applicant?.email || ""} · né(e) le ${formatDate(a.birthDate)} · `}
+                        {a.educationLevel} · {a.institution} · reçue le {formatDate(a.createdAt)}
                     </p>
                     <div className="fw-files">
                         {FILE_FIELDS.filter((f) => a.files?.[f.name]).map((f) => (
@@ -322,7 +342,10 @@ function Applications({ call, token, flash, onBack }) {
                         ))}
                     </div>
                     <div className="fw-actions">
-                        <button className="fw-btn secondary" onClick={() => select(a)}>{openId === a._id ? "Fermer" : "Évaluer / changer le statut"}</button>
+                        {!a.withdrawnAt && (
+                            <button className="fw-btn secondary" onClick={() => select(a)}>{openId === a._id ? "Fermer" : "Évaluer / changer le statut"}</button>
+                        )}
+                        <button type="button" className="btn-delete" onClick={() => askDelete(a)}>Supprimer</button>
                     </div>
                     {openId === a._id && (
                         <div>
@@ -332,7 +355,7 @@ function Applications({ call, token, flash, onBack }) {
                             </select>
                             <label>Message au candidat {draft.status === "complement_demande" ? "(obligatoire : précisez le complément)" : "(facultatif)"}</label>
                             <textarea rows={3} value={draft.message} onChange={(e) => setDraft((d) => ({ ...d, message: e.target.value }))} />
-                            <p className="fw-hint">Le message est visible par le candidat dans « Mes candidatures ». Aucun courriel n&apos;est envoyé pour un changement de statut.</p>
+                            <p className="fw-hint">Le message est visible par le candidat dans « Mes candidatures ». Le candidat reçoit un courriel quand vous changez le statut ou ce message.</p>
                             <div className="fw-actions">
                                 <button className="fw-btn" onClick={() => saveStatus(a)}>Enregistrer</button>
                             </div>

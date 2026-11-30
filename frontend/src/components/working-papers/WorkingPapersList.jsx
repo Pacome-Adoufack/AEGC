@@ -29,6 +29,8 @@ function WorkingPapersList({ embedded = false }) {
     };
 
     const isDeadlinePassed = (deadline) => new Date() > new Date(deadline);
+    // Un appel dont la date limite est passée est clôturé, même si son statut n'a pas été changé.
+    const isOpen = (wp) => wp.status === "ouvert" && !isDeadlinePassed(wp.deadline);
     const formatDate = (date) => new Date(date).toLocaleDateString(
         i18n.language === "en" ? "en-US" : "fr-FR",
         { day: "numeric", month: "long", year: "numeric" },
@@ -51,15 +53,15 @@ function WorkingPapersList({ embedded = false }) {
                 ) : (
                     workingPapers.map((wp) => (
                         <div key={wp._id} className="wp-card">
-                            <div className={`wp-card-accent${wp.status !== "ouvert" ? " closed-accent" : ""}`} />
+                            <div className={`wp-card-accent${!isOpen(wp) ? " closed-accent" : ""}`} />
                             <div className="wp-card-inner">
                                 <div className="wp-card-header">
                                     <div>
                                         <h2>{wp.title}</h2>
                                         {wp.subtitle && <p className="wp-subtitle">{wp.subtitle}</p>}
                                     </div>
-                                    <span className={`wp-status ${wp.status === "ouvert" ? "open" : "closed"}`}>
-                                        {wp.status === "ouvert" ? t("workingPapers.open") : t("workingPapers.closed")}
+                                    <span className={`wp-status ${isOpen(wp) ? "open" : "closed"}`}>
+                                        {isOpen(wp) ? t("workingPapers.open") : t("workingPapers.closed")}
                                     </span>
                                 </div>
 
@@ -91,7 +93,7 @@ function WorkingPapersList({ embedded = false }) {
                                     <button className="btn btn-secondary btn-small" onClick={() => navigate(`/working-papers/${wp._id}`)}>
                                         {t("workingPapers.details")}
                                     </button>
-                                    {!isDeadlinePassed(wp.deadline) && wp.status === "ouvert" && (
+                                    {isOpen(wp) && (
                                         <button className="btn btn-primary btn-small" onClick={() => navigate(`/working-papers/${wp._id}/submit`)}>
                                             {t("workingPapers.submit")}
                                         </button>

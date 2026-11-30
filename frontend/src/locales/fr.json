@@ -149,24 +149,35 @@
     "developedBy": "Site développé par"
   },
   "contact": {
-    "title": "Formulaire de contact",
-    "email": "Adresse Email",
-    "subject": "Objet :",
-    "chooseSubject": "Sélectionner l'objet de votre message",
+    "title": "Contactez-nous",
+    "email": "Votre adresse e-mail",
+    "subject": "Objet",
     "support": "Demande d'assistance",
     "feedback": "Réactions",
     "profileChange": "Modifier le profil",
     "profileDelete": "Supprimer le profil",
     "custom": "Autre (veuillez préciser)",
     "customPlaceholder": "Veuillez indiquer l'objet",
-    "message": "Votre message :",
+    "message": "Votre message",
     "messagePlaceholder": "Décrivez votre demande...",
     "send": "Envoyer",
     "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
     "sent": "Message envoyé avec succès !",
-    "unknownError": "Erreur inconnue.",
     "sendError": "Erreur lors de l'envoi du message.",
-    "developedBy": "Site développé par"
+    "developedBy": "Site développé par",
+    "intro": "Une question sur l'association, une adhésion ou un appel en cours ? Écrivez à l'équipe de l'AEGC.",
+    "formTitle": "Envoyer un message",
+    "emailLabel": "E-mail",
+    "phoneLabel": "Téléphone",
+    "addressLabel": "Adresse",
+    "address": "Boîte postale, Yaoundé, Cameroun",
+    "whatsapp": "Chaîne WhatsApp",
+    "requiredSubject": "Choisissez l'objet de votre message.",
+    "requiredCustom": "Précisez l'objet de votre message.",
+    "requiredMessage": "Écrivez votre message.",
+    "sending": "Envoi en cours…",
+    "sentDetail": "Votre message est enregistré et l'équipe de l'AEGC pourra le consulter.",
+    "sendAnother": "Envoyer un autre message"
   },
   "workingPapers": {
     "platform": "Plateforme de recherche",
@@ -395,7 +406,9 @@
     "title": "Recherche globale"
   },
   "ethics": {
-    "title": "Éthique"
+    "title": "Éthique",
+    "comingSoon": "La charte éthique de l’association sera publiée prochainement.",
+    "contact": "Nous contacter"
   },
   "committees": {
     "title": "Comités"
@@ -574,6 +587,8 @@
     "download": "Télécharger le PDF"
   },
   "organization": {
+    "enlargePhoto": "Agrandir la photo de {{name}}",
+    "closePhoto": "Fermer la photo",
     "title": "MEMBRES DU BUREAU EXÉCUTIF DE L'AEGC",
     "president": "Président",
     "vicePresident": "Vice-Président",

@@ -11,6 +11,7 @@ import {
   uploadSubmissionPDF,
   removeSubmissionFiles,
 } from "./workingPaper.utils.js";
+import { notifySubmissionAuthor } from "../services/submissionMailer.js";
 
 const router = express.Router();
 
@@ -73,6 +74,7 @@ router.post("/submissions", authMiddleware, uploadSubmissionPDF, async (req, res
     });
 
     await submission.save();
+    notifySubmissionAuthor(submission, "received");
     res.status(201).json({ message: "Soumission enregistrée avec succès", submission });
   } catch (error) {
     console.error(error);
@@ -229,6 +231,7 @@ router.post("/submissions/:id/resubmit", authMiddleware, uploadSubmissionPDF, as
     });
 
     await submission.save();
+    notifySubmissionAuthor(submission, "newVersion");
 
     const savedSubmission = await Submission.findById(submission._id)
       .populate("workingPaper", "title deadline")

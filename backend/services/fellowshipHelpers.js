@@ -1,8 +1,7 @@
-import fs from "fs";
 import mongoose from "mongoose";
-import { FELLOWSHIP_FILE_FIELDS } from "../models/FellowshipApplication.js";
+import FellowshipApplication, { FELLOWSHIP_DECIDED_STATUSES, FELLOWSHIP_FILE_FIELDS } from "../models/FellowshipApplication.js";
 import { FELLOWSHIP_FILE_MAX_MB, discardFellowshipUploads } from "../middlewares/uploadFellowshipFiles.js";
-import { resolveStoredPath } from "../utils/uploadStorage.js";
+import { deleteStoredFiles } from "../utils/uploadStorage.js";
 
 export const text = (v) => (typeof v === "string" ? v.trim() : "");
 export const validId = (id) => mongoose.isValidObjectId(id);
@@ -46,6 +45,7 @@ export const serializeApplication = (app, { withApplicant = false } = {}) => {
     }
   }
   const out = { ...a, files };
+  if (a.withdrawnAt) delete out.applicant; // la trace ne garde pas le courriel
   if (!withApplicant) delete out.statusHistory;
   return out;
 };
@@ -56,13 +56,26 @@ export const reject = async (req, res, status, error, extra = {}) => {
   return res.status(status).json({ error, ...extra });
 };
 
-// Envoie un fichier stocké, ou 404. `inline` : nom de fichier proposé au téléchargement.
-export const sendStoredFile = (res, storedPath, { contentType, inline, cache }) => {
-  const filePath = resolveStoredPath(storedPath);
-  if (!filePath || !fs.existsSync(filePath)) return res.status(404).json({ error: "Fichier introuvable" });
-  res.setHeader("Content-Type", contentType);
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Cache-Control", cache);
-  if (inline) res.setHeader("Content-Disposition", `inline; filename*=UTF-8''${encodeURIComponent(inline)}`);
-  return res.sendFile(filePath);
+const deleteDossier = (application) =>
+  deleteStoredFiles(FELLOWSHIP_FILE_FIELDS.map((f) => application.files?.[f]?.storedPath));
+
+// Efface définitivement la candidature et son dossier. Renvoie false si rien ne correspond.
+export const eraseApplication = async (filter) => {
+  const application = await FellowshipApplication.findOneAndDelete(filter).lean();
+  if (!application) return false;
+  await deleteDossier(application);
+  return true;
+};
+
+// Retrait par le candidat. Avant la décision, tout est effacé. Après, il reste la trace :
+// nom, institution, niveau d'études, résultat et historique ; ni dossier ni date de naissance.
+export const withdrawApplication = async (filter) => {
+  const archived = await FellowshipApplication.findOneAndUpdate(
+    { ...filter, status: { $in: FELLOWSHIP_DECIDED_STATUSES } },
+    { $set: { withdrawnAt: new Date() }, $unset: { files: 1, birthDate: 1 } },
+    { new: false },
+  ).lean();
+  if (!archived) return eraseApplication(filter);
+  await deleteDossier(archived);
+  return true;
 };

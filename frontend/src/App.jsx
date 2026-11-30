@@ -72,6 +72,8 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
+    // Les anciennes versions gardaient ici les mots de passe en clair : on les efface.
+    localStorage.removeItem("savedCredentials");
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
     setIsLoggedIn(!!token);
   }, []);
@@ -138,9 +140,9 @@ function App() {
                 <Route path="/admin/working-papers" element={<AdminWorkingPapers />} />
                 <Route path="/dispatcher/working-papers" element={<AdminWorkingPapers />} />
               </Routes>
+              {/* Dans Suspense : masqué tant que la page charge. */}
+              {isLoggedIn && <NewsletterConsentBanner />}
             </Suspense>
-            {/* Ne s affiche que pour un membre connecte qui n a jamais repondu. */}
-            {isLoggedIn && <NewsletterConsentBanner />}
           </div>
         </Router>
         <Footer />

@@ -5,10 +5,11 @@ import FellowshipApplication, { FELLOWSHIP_STATUSES } from "../models/Fellowship
 import authMiddleware from "../middlewares/authMiddleware.js";
 import requireRole from "../middlewares/roleMiddleware.js";
 import { uploadConditionsPdf, toStoredFile, discardFellowshipUploads } from "../middlewares/uploadFellowshipFiles.js";
-import { deleteStoredFiles } from "../utils/uploadStorage.js";
+import { sendApplicationStatus } from "../services/fellowshipMailer.js";
+import { deleteStoredFiles, sendStoredFile } from "../utils/uploadStorage.js";
 import {
   endOfDay,
-  sendStoredFile,
+  eraseApplication,
   serializeApplication,
   serializeCall,
   startOfDay,
@@ -131,7 +132,9 @@ router.get("/api/admin/fellowship/calls/:id/applications", ...adminOnly, async (
 router.get("/api/admin/fellowship/applications/:id/photo", ...adminOnly, async (req, res) => {
   try {
     if (!validId(req.params.id)) return res.status(404).json({ error: "Photo introuvable" });
-    const application = await FellowshipApplication.findById(req.params.id).select("applicant").lean();
+    const application = await FellowshipApplication.findOne({ _id: req.params.id, withdrawnAt: null })
+      .select("applicant")
+      .lean();
     const user = application && (await User.findById(application.applicant).select("avatar").lean());
     sendStoredFile(res, user?.avatar?.storedPath, {
       contentType: user?.avatar?.mimetype || "image/jpeg",
@@ -141,6 +144,26 @@ router.get("/api/admin/fellowship/applications/:id/photo", ...adminOnly, async (
     res.status(500).json({ error: "Erreur serveur" });
   }
 });
+
+// Ne lève jamais ; à appeler sans attendre.
+async function notifyApplicant(application, status, message) {
+  try {
+    const [user, call] = await Promise.all([
+      User.findById(application.applicant).select("email").lean(),
+      FellowshipCall.findById(application.call).select("title").lean(),
+    ]);
+    if (!user?.email) return;
+    await sendApplicationStatus({
+      to: user.email,
+      firstName: application.firstName,
+      callTitle: call?.title,
+      status,
+      hasMessage: Boolean(message),
+    });
+  } catch (err) {
+    console.error("Notification AREF impossible:", err.message);
+  }
+}
 
 router.put("/api/admin/fellowship/applications/:id/status", ...adminOnly, async (req, res) => {
   try {
@@ -153,8 +176,9 @@ router.put("/api/admin/fellowship/applications/:id/status", ...adminOnly, async 
     const notFound = () => res.status(404).json({ success: false, error: "Candidature introuvable" });
     if (!validId(req.params.id)) return notFound();
 
-    const application = await FellowshipApplication.findByIdAndUpdate(
-      req.params.id,
+    const before = await FellowshipApplication.findById(req.params.id).select("status adminMessage").lean();
+    const application = await FellowshipApplication.findOneAndUpdate(
+      { _id: req.params.id, withdrawnAt: null },
       {
         $set: { status, adminMessage: message },
         $push: { statusHistory: { status, message, by: req.user.id, at: new Date() } },
@@ -162,8 +186,23 @@ router.put("/api/admin/fellowship/applications/:id/status", ...adminOnly, async 
       { new: true },
     );
     if (!application) return notFound();
+    // Enregistrer deux fois la même décision n'envoie pas deux courriels.
+    if (before?.status !== status || (before?.adminMessage || "") !== message) {
+      notifyApplicant(application, status, message);
+    }
     res.json({ success: true, data: serializeApplication(application, { withApplicant: true }) });
   } catch {
+    res.status(500).json({ success: false, error: "Erreur serveur" });
+  }
+});
+
+router.delete("/api/admin/fellowship/applications/:id", ...adminOnly, async (req, res) => {
+  try {
+    const erased = validId(req.params.id) && (await eraseApplication({ _id: req.params.id }));
+    if (!erased) return res.status(404).json({ success: false, error: "Candidature introuvable" });
+    res.json({ success: true, message: "Candidature supprimée" });
+  } catch (error) {
+    console.error("Erreur suppression candidature AREF:", error);
     res.status(500).json({ success: false, error: "Erreur serveur" });
   }
 });
