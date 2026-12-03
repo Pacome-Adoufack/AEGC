@@ -6,6 +6,7 @@ import authMiddleware from "../middlewares/authMiddleware.js";
 import { uploadApplicationFiles, toStoredFile } from "../middlewares/uploadFellowshipFiles.js";
 import { deleteStoredFiles, sendStoredFile } from "../utils/uploadStorage.js";
 import { sendApplicationReceived } from "../services/fellowshipMailer.js";
+import { notifyTeam } from "../services/mailer.js";
 import {
   callState,
   isStaff,
@@ -113,6 +114,8 @@ router.post("/api/fellowship/calls/:id/applications", authMiddleware, uploadAppl
     const emailSent = applicant.email
       ? await sendApplicationReceived({ to: applicant.email, firstName: fields.firstName, callTitle: call.title })
       : false;
+
+    notifyTeam({ subject: "Nouvelle candidature AREF", lines: [`${fields.firstName} ${applicant.name || ""} (${applicant.email})`, `Appel : ${call.title}`] });
 
     res.status(201).json({ message: "Candidature enregistrée", emailSent, application: serializeApplication(application) });
   } catch (error) {

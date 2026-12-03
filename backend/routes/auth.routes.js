@@ -5,6 +5,7 @@ import crypto from "crypto";
 import User from "../models/User.js";
 import { config } from "../config/env.js";
 import { sendEmail } from "../services/smtp.js";
+import { sendMail } from "../services/mailer.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
@@ -115,6 +116,15 @@ router.post("/register", async (req, res) => {
       newsletterOptIn: req.body.newsletterOptIn === true || req.body.newsletterOptIn === "true",
       newsletterOptInAt: new Date(),
       newsletterToken: crypto.randomBytes(24).toString("hex"),
+    });
+
+    sendMail({
+      to: user.email,
+      subject: "Bienvenue à l'AEGC",
+      heading: "Bienvenue à l'AEGC",
+      firstName: user.firstName,
+      paragraphs: ["Votre compte a bien été créé. Vous pouvez dès maintenant vous connecter, déposer une candidature ou une soumission, et devenir membre depuis votre espace."],
+      link: { path: "/login", label: "me connecter" },
     });
 
     res.status(201).json({

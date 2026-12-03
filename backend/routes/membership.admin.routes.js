@@ -3,6 +3,7 @@ import Membership from "../models/Membership.js";
 import User from "../models/User.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
 import requireRole from "../middlewares/roleMiddleware.js";
+import { sendMail, escapeHtml } from "../services/mailer.js";
 
 const router = express.Router();
 
@@ -120,6 +121,17 @@ router.post("/memberships/:id/approve", authMiddleware, requireRole(["admin", "d
       .populate("user", "firstName name email membershipStatus")
       .populate("approvedBy", "firstName name");
 
+    if (populatedMembership.user?.email) {
+      sendMail({
+        to: populatedMembership.user.email,
+        subject: "AEGC – Votre adhésion est validée",
+        heading: "Adhésion validée",
+        firstName: populatedMembership.user.firstName,
+        paragraphs: [`Votre adhésion est validée jusqu'au ${membership.endDate.toLocaleDateString("fr-FR")}. Bienvenue parmi les membres de l'AEGC.`],
+        link: { path: "/membership/payment", label: "mon adhésion" },
+      });
+    }
+
     res.json({ success: true, message: "Membership approuvé", membership: populatedMembership });
   } catch (error) {
     console.error("Erreur approbation membership:", error);
@@ -148,6 +160,17 @@ router.post("/memberships/:id/reject", authMiddleware, requireRole(["admin", "de
     const populatedMembership = await Membership.findById(membership._id)
       .populate("user", "firstName name email membershipStatus")
       .populate("approvedBy", "firstName name");
+
+    if (populatedMembership.user?.email) {
+      sendMail({
+        to: populatedMembership.user.email,
+        subject: "AEGC – Votre demande d'adhésion n'a pas pu être validée",
+        heading: "Demande d'adhésion non validée",
+        firstName: populatedMembership.user.firstName,
+        paragraphs: [`Motif : ${escapeHtml(reason)}`, "Vous pouvez renouveler votre demande depuis votre espace."],
+        link: { path: "/membership/payment", label: "mon adhésion" },
+      });
+    }
 
     res.json({ success: true, message: "Membership rejeté", membership: populatedMembership });
   } catch (error) {

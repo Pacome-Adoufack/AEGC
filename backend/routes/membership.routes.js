@@ -3,6 +3,7 @@ import Membership from "../models/Membership.js";
 import User from "../models/User.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
 import { config } from "../config/env.js";
+import { sendMail, notifyTeam } from "../services/mailer.js";
 import createRateLimiter from "../middlewares/rateLimiter.js";
 
 const router = express.Router();
@@ -36,6 +37,21 @@ router.post("/submit", authMiddleware, submitRateLimiter, async (req, res) => {
       currentMembership: membership._id,
       membershipStatus: "none",
     });
+
+    const member = await User.findById(userId).select("email firstName name").lean();
+    if (member?.email) {
+      sendMail({
+        to: member.email,
+        subject: "AEGC – Demande d'adhésion reçue",
+        heading: "Demande d'adhésion reçue",
+        firstName: member.firstName,
+        paragraphs: [
+          `Votre demande <strong>${paymentNumber}</strong> est enregistrée. Pour qu'elle soit validée, envoyez la preuve de paiement et le formulaire à ${config.adminEmail || "l'adresse de l'AEGC"}.`,
+        ],
+        link: { path: "/membership/payment", label: "mon adhésion" },
+      });
+      notifyTeam({ subject: "Nouvelle demande d'adhésion", lines: [`${member.firstName} ${member.name} (${member.email})`, `Référence : ${paymentNumber}`] });
+    }
 
     res.json({
       success: true,

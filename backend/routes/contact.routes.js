@@ -2,6 +2,7 @@ import express from "express";
 import Contact from "../models/Contact.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
 import requireRole from "../middlewares/roleMiddleware.js";
+import { notifyTeam } from "../services/mailer.js";
 
 const router = express.Router();
 
@@ -14,6 +15,7 @@ router.post("/contact", async (req, res) => {
     }
     const newContact = new Contact({ email, subject, message });
     await newContact.save();
+    notifyTeam({ subject: `Nouveau message : ${subject}`, replyTo: email, lines: [`De : ${email}`, message] });
     res.status(201).json({ message: "Message envoyé avec succès!" });
   } catch (error) {
     console.error(error);

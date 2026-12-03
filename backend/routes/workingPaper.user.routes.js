@@ -12,6 +12,7 @@ import {
   removeSubmissionFiles,
 } from "./workingPaper.utils.js";
 import { notifySubmissionAuthor } from "../services/submissionMailer.js";
+import { notifyTeam } from "../services/mailer.js";
 
 const router = express.Router();
 
@@ -75,6 +76,7 @@ router.post("/submissions", authMiddleware, uploadSubmissionPDF, async (req, res
 
     await submission.save();
     notifySubmissionAuthor(submission, "received");
+    notifyTeam({ subject: "Nouvelle soumission", lines: [`Titre : ${articleTitle}`, `Working paper : ${wp.title || workingPaperId}`] });
     res.status(201).json({ message: "Soumission enregistrée avec succès", submission });
   } catch (error) {
     console.error(error);
