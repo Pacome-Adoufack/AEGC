@@ -1,12 +1,11 @@
 import crypto from "crypto";
-import { Resend } from "resend";
 import User from "../models/User.js";
 import Subscribe from "../models/Subscribe.js";
 import { config } from "../config/env.js";
+import { sendEmail, smtpConfigured } from "./smtp.js";
 
-// Resend limite la taille d'un lot. On reste bien en dessous, et on envoie un
-// message par personne : un envoi groupé exposerait les adresses des membres
-// les unes aux autres.
+// On envoie par petits lots, un message par personne : un envoi groupé
+// exposerait les adresses des membres les unes aux autres.
 const BATCH_SIZE = 20;
 const BATCH_PAUSE_MS = 1100;
 
@@ -120,16 +119,12 @@ function buildHtml(announcement, destinataire) {
  * doit pas interrompre l'envoi aux autres.
  */
 export async function sendAnnouncement(announcement, destinataires) {
-  if (!config.resendApi) {
+  if (!smtpConfigured) {
     throw new Error(
-      "Aucune clé Resend configurée : l'envoi est désactivé. Renseignez RESEND_API dans backend/.env.",
+      "SMTP non configuré : l'envoi est désactivé. Renseignez SMTP_USER et SMTP_PASS dans backend/.env.",
     );
   }
-  if (!process.env.RESEND_EMAIL) {
-    throw new Error("Aucune adresse d'expédition configurée (RESEND_EMAIL).");
-  }
 
-  const resend = new Resend(config.resendApi);
   const site = config.frontendUrl.replace(/\/$/, "");
   let envoyes = 0;
   const erreurs = [];
@@ -139,8 +134,7 @@ export async function sendAnnouncement(announcement, destinataires) {
 
     const resultats = await Promise.allSettled(
       lot.map((d) =>
-        resend.emails.send({
-          from: process.env.RESEND_EMAIL,
+        sendEmail({
           to: d.email,
           subject: announcement.title,
           html: buildHtml(announcement, d),
@@ -157,11 +151,11 @@ export async function sendAnnouncement(announcement, destinataires) {
 
     resultats.forEach((r, index) => {
       const email = lot[index].email;
-      if (r.status === "fulfilled" && !r.value?.error) envoyes += 1;
-      else erreurs.push({ email, raison: r.reason?.message || r.value?.error?.message || "échec" });
+      if (r.status === "fulfilled") envoyes += 1;
+      else erreurs.push({ email, raison: r.reason?.message || "échec" });
     });
 
-    // Pause entre les lots : Resend limite le nombre d'envois par seconde.
+    // Pause entre les lots, pour ménager les limites d'envoi de l'hébergeur.
     if (i + BATCH_SIZE < destinataires.length) await pause(BATCH_PAUSE_MS);
   }
 

@@ -41,7 +41,7 @@ côté production) et `npm run init-dev` (crée ou réinitialise un compte de
 travail). Les deux refusent de s'exécuter si la base visée n'est pas `aegc_dev`.
 
 **La base de dev contient de vraies données personnelles** (84 comptes, 21
-soumissions). `RESEND_API` y est volontairement vide, et
+soumissions). `SMTP_USER` et `SMTP_PASS` y sont volontairement vides, et
 `NEWSLETTER_TEST_RECIPIENT` redirige tout envoi vers une seule adresse.
 
 ## Règles de travail

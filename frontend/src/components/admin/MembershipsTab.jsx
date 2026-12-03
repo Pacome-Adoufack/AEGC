@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { API_BASE_URL } from "../Url";
 import ConfirmDialog from "../common/ConfirmDialog";
 import Pagination, { usePagination } from "../common/Pagination";
+import { useBusy } from "../../utils/useBusy";
 import "../../styles/DataTable.css";
 
 const USD_TO_EUR = 0.92;
@@ -27,6 +28,7 @@ const METHOD_LABELS = {
 
 // initialTab : liste ouverte au chargement ('pending' depuis le bouton « Valider » de l'accueil admin).
 export default function MembershipsTab({ token, setMessage, setActiveTab, initialTab = 'actives' }) {
+    const [busy, run] = useBusy();
     const [memberships, setMemberships] = useState([]);
     const [pendingMemberships, setPendingMemberships] = useState([]);
     const [membershipStats, setMembershipStats] = useState(null);
@@ -499,7 +501,7 @@ export default function MembershipsTab({ token, setMessage, setActiveTab, initia
                             </select>
                         </div>
                         <div className="modal-actions">
-                            <button className="btn-confirm" onClick={handleApprove}>Approuver</button>
+                            <button className="btn-confirm" disabled={busy} onClick={() => run(handleApprove)}>Approuver</button>
                             <button className="btn-cancel" onClick={() => { setShowApproveModal(false); setSelectedPending(null); }}>Annuler</button>
                         </div>
                     </div>
@@ -519,7 +521,7 @@ export default function MembershipsTab({ token, setMessage, setActiveTab, initia
                             rows={4}
                         />
                         <div className="modal-actions">
-                            <button className="btn-reject" onClick={handleReject}>Confirmer le rejet</button>
+                            <button className="btn-reject" disabled={busy} onClick={() => run(handleReject)}>Confirmer le rejet</button>
                             <button className="btn-cancel" onClick={() => { setShowRejectModal(false); setSelectedPending(null); }}>Annuler</button>
                         </div>
                     </div>
@@ -578,7 +580,7 @@ export default function MembershipsTab({ token, setMessage, setActiveTab, initia
                             </select>
                             {activateFeedback && <div className="inline-feedback">{activateFeedback}</div>}
                             <div className="modal-actions">
-                                <button className="btn-confirm" onClick={handleActivate}>Activer</button>
+                                <button className="btn-confirm" disabled={busy} onClick={() => run(handleActivate)}>Activer</button>
                                 <button className="btn-cancel" onClick={() => { setShowActivateModal(false); setSelectedEmail(''); setActivateFeedback(''); }}>Annuler</button>
                             </div>
                         </div>

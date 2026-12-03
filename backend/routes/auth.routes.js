@@ -2,9 +2,9 @@ import express from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
-import { Resend } from "resend";
 import User from "../models/User.js";
 import { config } from "../config/env.js";
+import { sendEmail } from "../services/smtp.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
@@ -198,10 +198,7 @@ router.post("/forgot-password", async (req, res) => {
     // manquant, et save() refuserait d'enregistrer le jeton.
     await user.save({ validateBeforeSave: false });
 
-    // Initialiser Resend ici pour éviter les problèmes de chargement .env
-    const resend = new Resend(process.env.RESEND_API);
-    const { data, error } = await resend.emails.send({
-      from: process.env.RESEND_EMAIL,
+    await sendEmail({
       to: user.email,
       subject: "Réinitialiser le mot de passe",
       html: `
@@ -227,14 +224,7 @@ router.post("/forgot-password", async (req, res) => {
           </div>
         `,
     });
-    if (error) {
-      return res.status(400).json({ error });
-    }
-
-    res.status(200).json({
-      data,
-      message: "E-Mail de réinitialisation envoyé",
-    });
+    res.status(200).json({ message: "E-Mail de réinitialisation envoyé" });
   } catch (error) {
     console.error("Erreur de réinitialisation:", error);
     res.status(500).json({
@@ -249,6 +239,11 @@ router.post("/reset-password/:token", async (req, res) => {
   const { password } = req.body;
   if (!password) {
     return res.status(400).json({ error: "Mot de passe requis" });
+  }
+  if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/.test(password)) {
+    return res.status(400).json({
+      error: "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.",
+    });
   }
   try {
     const user = await User.findOne({

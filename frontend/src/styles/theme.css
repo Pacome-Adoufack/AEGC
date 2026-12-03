@@ -16,3 +16,9 @@
   --aegc-surface: #f5f7fa;
   --aegc-tint: #f0f5fb;
 }
+
+/* Un bouton bloqué pendant un envoi doit se voir. */
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

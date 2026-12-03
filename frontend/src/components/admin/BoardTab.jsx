@@ -215,7 +215,7 @@ export default function BoardTab({ token, setMessage, openConfirm }) {
                 !loadError && <div className="announcements-empty">Chargement…</div>
             ) : members.length === 0 ? (
                 <div className="announcements-empty">
-                    Aucun membre enregistré : la page publique affiche la liste d&apos;origine du site.
+                    Aucun membre enregistré.
                 </div>
             ) : (
                 BOARD_SECTIONS.map((section) => {

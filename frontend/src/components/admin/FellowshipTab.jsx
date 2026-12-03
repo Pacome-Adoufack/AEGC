@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { API_BASE_URL } from "../Url";
+import { useBusy } from "../../utils/useBusy";
 import {
     CALL_STATE_LABELS,
     FILE_FIELDS,
@@ -248,6 +249,7 @@ export default function FellowshipTab({ token, setMessage, openConfirm }) {
 }
 
 function Applications({ call, token, flash, openConfirm, onBack }) {
+    const [saving, runSave] = useBusy();
     const [apps, setApps] = useState(null);
     const [filter, setFilter] = useState("");
     const [openId, setOpenId] = useState(null);
@@ -357,7 +359,7 @@ function Applications({ call, token, flash, openConfirm, onBack }) {
                             <textarea rows={3} value={draft.message} onChange={(e) => setDraft((d) => ({ ...d, message: e.target.value }))} />
                             <p className="fw-hint">Le message est visible par le candidat dans « Mes candidatures ». Le candidat reçoit un courriel quand vous changez le statut ou ce message.</p>
                             <div className="fw-actions">
-                                <button className="fw-btn" onClick={() => saveStatus(a)}>Enregistrer</button>
+                                <button className="fw-btn" disabled={saving} onClick={() => runSave(() => saveStatus(a))}>Enregistrer</button>
                             </div>
                         </div>
                     )}

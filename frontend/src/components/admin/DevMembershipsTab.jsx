@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { API_BASE_URL } from "../Url";
 import ConfirmDialog from "../common/ConfirmDialog";
 import Pagination, { usePagination } from "../common/Pagination";
+import { useBusy } from "../../utils/useBusy";
 import "../../styles/DataTable.css";
 
 const formatDateSafe = (d) => {
@@ -11,6 +12,7 @@ const formatDateSafe = (d) => {
 };
 
 export default function DevMembershipsTab({ token, setMessage }) {
+    const [busy, run] = useBusy();
     const [memberships, setMemberships] = useState([]);
     const [membershipStats, setMembershipStats] = useState(null);
     const [showActivateModal, setShowActivateModal] = useState(false);
@@ -193,7 +195,7 @@ export default function DevMembershipsTab({ token, setMessage }) {
                                 </div>
                             )}
                             <div className="modal-actions">
-                                <button className="btn-confirm" onClick={handleActivate}>Activer</button>
+                                <button className="btn-confirm" disabled={busy} onClick={() => run(handleActivate)}>Activer</button>
                                 <button className="btn-cancel" onClick={() => { setShowActivateModal(false); setSelectedEmail(""); setActivateFeedback(""); }}>
                                     Annuler
                                 </button>

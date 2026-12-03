@@ -21,6 +21,7 @@ const Reservation = () => {
   });
 
   const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -42,6 +43,7 @@ const Reservation = () => {
       return;
     }
 
+    setSending(true);
     fetch(`${API_BASE_URL}/reservation`, {
       method: "POST",
       headers: {
@@ -69,6 +71,7 @@ const Reservation = () => {
         console.error("Erreur lors de la réservation", error);
 
         setMessage(t("reservation.error", { message: error.message }));
+        setSending(false);
         if (
           error.message.toLowerCase().includes("unauthorized") ||
           error.message.includes("401") ||
@@ -167,7 +170,7 @@ const Reservation = () => {
             required
           />
         </div>
-        <button type="submit" className="reservation-button">
+        <button type="submit" className="reservation-button" disabled={sending}>
           {t("reservation.submit")}
         </button>
       </form>

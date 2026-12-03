@@ -2,9 +2,11 @@ import { useState, useEffect } from "react";
 import { API_BASE_URL } from "../Url";
 import ConfirmDialog from "../common/ConfirmDialog";
 import Pagination from "../common/Pagination";
+import { useBusy } from "../../utils/useBusy";
 import "../../styles/DataTable.css";
 
 export default function DevUsersTab({ token, setMessage }) {
+    const [creating, runCreate] = useBusy();
     const [users, setUsers] = useState([]);
     const [showCreateUser, setShowCreateUser] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
@@ -184,7 +186,7 @@ export default function DevUsersTab({ token, setMessage }) {
             </div>
 
             {showCreateUser && (
-                <form className="create-user-form" onSubmit={handleCreateUser}>
+                <form className="create-user-form" onSubmit={(e) => runCreate(() => handleCreateUser(e))}>
                     <h3>Créer un nouvel utilisateur</h3>
                     <div className="form-grid">
                         <input name="name" placeholder="Nom" required />
@@ -208,7 +210,7 @@ export default function DevUsersTab({ token, setMessage }) {
                             <option value="dev">Dev</option>
                         </select>
                     </div>
-                    <button type="submit" className="btn-submit">Créer</button>
+                    <button type="submit" className="btn-submit" disabled={creating}>Créer</button>
                 </form>
             )}
 

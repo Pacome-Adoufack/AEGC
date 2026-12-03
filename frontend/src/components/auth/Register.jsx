@@ -27,6 +27,7 @@ export default function Register() {
   const [messageType, setMessageType] = useState("");
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [sending, setSending] = useState(false);
   const navigate = useNavigate();
 
   const isPasswordValid = (password) => {
@@ -52,6 +53,7 @@ export default function Register() {
       return;
     }
 
+    setSending(true);
     fetch(`${API_BASE_URL}/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -69,6 +71,7 @@ export default function Register() {
       .catch((error) => {
         setMessageType("error");
         setMessage(t("auth.registerError") + " " + error.message);
+        setSending(false);
       });
   };
 
@@ -203,7 +206,7 @@ export default function Register() {
 
           <p className="reg-required-note">* {t("auth.requiredFields")}</p>
 
-          <button type="submit" className="reg-submit">{t("auth.submitRegister")}</button>
+          <button type="submit" className="reg-submit" disabled={sending}>{t("auth.submitRegister")}</button>
         </form>
 
         <p className="reg-login-link">

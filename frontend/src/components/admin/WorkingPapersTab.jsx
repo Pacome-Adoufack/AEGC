@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getAuthToken } from "../../utils/auth";
 import { API_BASE_URL } from "../Url";
+import { useBusy } from "../../utils/useBusy";
 import DiffusionModal from "./DiffusionModal";
 import {
     JEL_OPTIONS, JEL_CODE_REGEX,
@@ -17,6 +18,7 @@ const EMPTY_WP = {
 const TOTAL_STEPS = 3;
 
 export default function WorkingPapersTab({ workingPapers, isAdmin, toast, openConfirm, onRefresh }) {
+    const [busy, run] = useBusy();
     const [showCreate, setShowCreate] = useState(false);
     const [showEdit, setShowEdit] = useState(false);
     const [diffusionWP, setDiffusionWP] = useState(null);
@@ -242,7 +244,7 @@ export default function WorkingPapersTab({ workingPapers, isAdmin, toast, openCo
                             <button className="admin-modal-close" onClick={() => { setShowCreate(false); resetCreate(); }}>x</button>
                         </div>
                         <div className="admin-modal-body">
-                            <form onSubmit={handleCreate}>
+                            <form onSubmit={(e) => run(() => handleCreate(e))}>
                                 <div className="wp-stepper">
                                     {[1, 2, 3].map((s) => (
                                         <div key={s} className={`wp-step ${createStep >= s ? "active" : ""}`}>
@@ -296,7 +298,7 @@ export default function WorkingPapersTab({ workingPapers, isAdmin, toast, openCo
                                     {createStep > 1 && <button type="button" className="btn btn-secondary" onClick={() => setCreateStep((s) => s - 1)}>Précédent</button>}
                                     {createStep < TOTAL_STEPS
                                         ? <button type="button" className="btn btn-primary" onClick={() => { if (validate(createStep, newWP)) setCreateStep((s) => s + 1); }}>Suivant</button>
-                                        : <button type="submit" className="btn btn-primary">Créer l&apos;appel</button>}
+                                        : <button type="submit" className="btn btn-primary" disabled={busy}>Créer l&apos;appel</button>}
                                 </div>
                             </form>
                         </div>
@@ -313,7 +315,7 @@ export default function WorkingPapersTab({ workingPapers, isAdmin, toast, openCo
                             <button className="admin-modal-close" onClick={() => setShowEdit(false)}>x</button>
                         </div>
                         <div className="admin-modal-body">
-                            <form onSubmit={handleUpdate}>
+                            <form onSubmit={(e) => run(() => handleUpdate(e))}>
                                 <div className="form-group"><label>Titre</label><input type="text" value={editWP.title} onChange={setEdit("title")} required /></div>
                                 <div className="form-group"><label>Sous-titre</label><input type="text" value={editWP.subtitle} onChange={setEdit("subtitle")} /></div>
                                 <div className="form-group"><label>Organisation porteuse</label><input type="text" value={editWP.organizer} onChange={setEdit("organizer")} required /></div>
@@ -337,7 +339,7 @@ export default function WorkingPapersTab({ workingPapers, isAdmin, toast, openCo
                                 </div>
                                 <div className="form-actions">
                                     <button type="button" className="btn btn-secondary" onClick={() => setShowEdit(false)}>Annuler</button>
-                                    <button type="submit" className="btn btn-primary">Enregistrer</button>
+                                    <button type="submit" className="btn btn-primary" disabled={busy}>Enregistrer</button>
                                 </div>
                             </form>
                         </div>

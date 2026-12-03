@@ -13,6 +13,7 @@ export default function Login({ setIsLoggedIn }) {
   const [messageType, setMessageType] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [sending, setSending] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -22,6 +23,7 @@ export default function Login({ setIsLoggedIn }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setSending(true);
 
     fetch(`${API_BASE_URL}/login`, {
       method: "POST",
@@ -59,6 +61,7 @@ export default function Login({ setIsLoggedIn }) {
       .catch(() => {
         setMessageType("error");
         setMessage(t("auth.invalidCredentials"));
+        setSending(false);
       });
   };
 
@@ -130,7 +133,7 @@ export default function Login({ setIsLoggedIn }) {
             {t("auth.rememberMe")}
           </label>
 
-          <button type="submit" className="lg-submit">{t("auth.login")}</button>
+          <button type="submit" className="lg-submit" disabled={sending}>{t("auth.login")}</button>
         </form>
 
         <p className="lg-register-link">

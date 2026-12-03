@@ -14,6 +14,7 @@ function Subscribe() {
   });
   const [message, setMessage] = useState("");
   const [hasError, setHasError] = useState(false);
+  const [sending, setSending] = useState(false);
   const handleChange = (e) => {
     const { name, value } = e.target;
     setData({
@@ -24,6 +25,7 @@ function Subscribe() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    setSending(true);
     fetch(`${API_BASE_URL}/subscribe`, {
       method: "POST",
       headers: {
@@ -54,7 +56,8 @@ function Subscribe() {
         console.error("Erreur lors de l'abonnement", error);
         setHasError(true);
         setMessage(t("subscribe.error", { message: error.message }));
-      });
+      })
+      .finally(() => setSending(false));
   };
 
   return (
@@ -107,7 +110,7 @@ function Subscribe() {
           required
           className="subscribe-input"
         />
-        <button type="submit" className="subscribe-button">
+        <button type="submit" className="subscribe-button" disabled={sending}>
           {t("subscribe.submit")}
         </button>
       </form>
