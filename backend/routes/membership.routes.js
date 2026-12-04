@@ -48,7 +48,7 @@ router.post("/submit", authMiddleware, submitRateLimiter, async (req, res) => {
         paragraphs: [
           `Votre demande <strong>${paymentNumber}</strong> est enregistrée. Pour qu'elle soit validée, envoyez la preuve de paiement et le formulaire à ${config.adminEmail || "l'adresse de l'AEGC"}.`,
         ],
-        link: { path: "/membership/payment", label: "mon adhésion" },
+        button: { path: "/membership/payment", label: "Voir mon adhésion" },
       });
       notifyTeam({ subject: "Nouvelle demande d'adhésion", lines: [`${member.firstName} ${member.name} (${member.email})`, `Référence : ${paymentNumber}`] });
     }

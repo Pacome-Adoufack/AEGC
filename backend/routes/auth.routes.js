@@ -5,7 +5,7 @@ import crypto from "crypto";
 import User from "../models/User.js";
 import { config } from "../config/env.js";
 import { sendEmail } from "../services/smtp.js";
-import { sendMail } from "../services/mailer.js";
+import { sendMail, renderEmail } from "../services/mailer.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
@@ -124,7 +124,7 @@ router.post("/register", async (req, res) => {
       heading: "Bienvenue à l'AEGC",
       firstName: user.firstName,
       paragraphs: ["Votre compte a bien été créé. Vous pouvez dès maintenant vous connecter, déposer une candidature ou une soumission, et devenir membre depuis votre espace."],
-      link: { path: "/login", label: "me connecter" },
+      button: { path: "/login", label: "Me connecter" },
     });
 
     res.status(201).json({
@@ -211,28 +211,15 @@ router.post("/forgot-password", async (req, res) => {
     await sendEmail({
       to: user.email,
       subject: "Réinitialiser le mot de passe",
-      html: `
-          <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px; background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);">
-            <h1 style="color: #2d3e50; text-align: center; font-size: 24px; font-weight: 600; margin-bottom: 20px;">
-              Réinitialiser le mot de passe
-            </h1>
-            <p style="color: #333333; font-size: 16px; line-height: 1.6; text-align: center; margin-bottom: 20px;">
-              Tu as demandé à ce que ton mot de passe soit réinitialisé. Veuillez cliquer sur le bouton ci-dessous pour réinitialiser votre mot de passe :
-            </p>
-            <div style="text-align: center; margin: 30px 0;">
-              <a href="${config.frontendUrl}/passwort-reset/${resetPasswordToken}"
-                style="background-color: #4CAF50; color: white; padding: 14px 32px; text-decoration: none; font-size: 18px; font-weight: 600; border-radius: 8px; display: inline-block; transition: background-color 0.3s;">
-                Réinitialiser le mot de passe
-              </a>
-            </div>
-            <p style="color: #555555; font-size: 14px; line-height: 1.4; text-align: center;">
-                Si vous n'avez pas demandé cette réinitialisation, vous pouvez ignorer cet e-mail. Votre mot de passe ne sera pas modifié.
-            </p>
-            <footer style="text-align: center; font-size: 12px; color: #999999; margin-top: 40px;">
-              <p style="margin: 0;">© 2026 AEGC. Tous droits réservés.</p>
-            </footer>
-          </div>
-        `,
+      html: renderEmail({
+        heading: "Réinitialiser le mot de passe",
+        paragraphs: [
+          "Vous avez demandé à réinitialiser votre mot de passe. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.",
+          "Ce lien est valable 24 heures et ne peut servir qu'une fois.",
+        ],
+        button: { label: "Choisir un nouveau mot de passe", url: `${config.frontendUrl}/passwort-reset/${resetPasswordToken}` },
+        footerNote: "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe ne sera pas modifié.",
+      }),
     });
     res.status(200).json({ message: "E-Mail de réinitialisation envoyé" });
   } catch (error) {

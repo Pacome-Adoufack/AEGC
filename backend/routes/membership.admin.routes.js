@@ -128,7 +128,7 @@ router.post("/memberships/:id/approve", authMiddleware, requireRole(["admin", "d
         heading: "Adhésion validée",
         firstName: populatedMembership.user.firstName,
         paragraphs: [`Votre adhésion est validée jusqu'au ${membership.endDate.toLocaleDateString("fr-FR")}. Bienvenue parmi les membres de l'AEGC.`],
-        link: { path: "/membership/payment", label: "mon adhésion" },
+        button: { path: "/membership/payment", label: "Voir mon adhésion" },
       });
     }
 
@@ -168,7 +168,7 @@ router.post("/memberships/:id/reject", authMiddleware, requireRole(["admin", "de
         heading: "Demande d'adhésion non validée",
         firstName: populatedMembership.user.firstName,
         paragraphs: [`Motif : ${escapeHtml(reason)}`, "Vous pouvez renouveler votre demande depuis votre espace."],
-        link: { path: "/membership/payment", label: "mon adhésion" },
+        button: { path: "/membership/payment", label: "Voir mon adhésion" },
       });
     }
 

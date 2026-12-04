@@ -6,10 +6,44 @@ export const escapeHtml = (value) =>
 
 const siteUrl = (path) => `${config.frontendUrl.replace(/\/$/, "")}${path}`;
 
-// Courriel de suivi à un membre. `paragraphs` est du HTML : échapper toute valeur saisie.
+// Gabarit commun à tous les courriels du site : logo, titre, texte, bouton
+// facultatif (avec son lien en clair dessous, pour les clients qui bloquent les
+// styles), pied de page. `paragraphs` est du HTML : échapper toute valeur saisie.
+export function renderEmail({ heading, firstName, paragraphs, button, footerNote }) {
+  const p = (html) => `<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #3b4856;">${html}</p>`;
+  return `
+  <div style="background: #f5f7fa; padding: 24px 12px; font-family: Arial, Helvetica, sans-serif;">
+    <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e1e7ee; border-radius: 12px; padding: 32px;">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <img src="${siteUrl("/logo.png")}" alt="AEGC" height="56" style="height: 56px; width: auto;" />
+      </div>
+      <h1 style="margin: 0 0 20px; font-size: 22px; line-height: 1.3; text-align: center; color: #14212e;">${escapeHtml(heading)}</h1>
+      ${firstName ? p(`Bonjour ${escapeHtml(firstName)},`) : ""}
+      ${paragraphs.map(p).join("\n      ")}
+      ${
+        button
+          ? `<p style="text-align: center; margin: 28px 0;">
+        <a href="${button.url}" style="background: #1a5fa6; color: #ffffff; padding: 13px 28px; border-radius: 8px; text-decoration: none; font-size: 16px; font-weight: bold; display: inline-block;">${escapeHtml(button.label)}</a>
+      </p>
+      <p style="margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: #6a7684; word-break: break-all;">
+        Le bouton ne s'affiche pas ? Copiez ce lien dans votre navigateur :<br>${escapeHtml(button.url)}
+      </p>`
+          : ""
+      }
+      ${footerNote ? `<p style="margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: #6a7684;">${footerNote}</p>` : ""}
+      <hr style="border: none; border-top: 1px solid #e1e7ee; margin: 24px 0 16px;" />
+      <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #6a7684; text-align: center;">
+        Association des Économistes et Gestionnaires du Cameroun (AEGC)<br>
+        Une question ? Écrivez à info@aegc-web.org
+      </p>
+    </div>
+  </div>`;
+}
+
+// Courriel de suivi à un membre. `button` : { path, label }, par défaut l'espace « mes soumissions ».
 // Ne lève jamais : un envoi raté (SMTP pas encore configuré, panne) ne doit pas
 // faire échouer une action déjà enregistrée. Renvoie true si envoyé.
-export async function sendMail({ to, subject, heading, firstName, paragraphs, link = { path: "/my-submissions", label: "mes soumissions" } }) {
+export async function sendMail({ to, subject, heading, firstName, paragraphs, button = { path: "/my-submissions", label: "Suivre mon dossier" } }) {
   if (!smtpConfigured) {
     console.warn(`Courriel « ${subject} » non envoyé : le SMTP n'est pas configuré.`);
     return false;
@@ -18,16 +52,7 @@ export async function sendMail({ to, subject, heading, firstName, paragraphs, li
     await sendEmail({
       to,
       subject,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #333;">
-          <h2 style="color: #2d3e50;">${escapeHtml(heading)}</h2>
-          <p>Bonjour ${escapeHtml(firstName)},</p>
-          ${paragraphs.map((p) => `<p>${p}</p>`).join("\n          ")}
-          <p>Suivez votre dossier depuis votre espace :
-             <a href="${siteUrl(link.path)}">${escapeHtml(link.label)}</a>.</p>
-          <p>En cas de question, écrivez à info@aegc-web.org.</p>
-          <p style="color:#888; font-size: 12px; margin-top: 32px;">AEGC – info@aegc-web.org</p>
-        </div>`,
+      html: renderEmail({ heading, firstName, paragraphs, button: { label: button.label, url: siteUrl(button.path) } }),
     });
     return true;
   } catch (err) {
