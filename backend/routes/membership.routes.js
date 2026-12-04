@@ -50,7 +50,7 @@ router.post("/submit", authMiddleware, submitRateLimiter, async (req, res) => {
         ],
         button: { path: "/membership/payment", label: "Voir mon adhésion" },
       });
-      notifyTeam({ subject: "Nouvelle demande d'adhésion", lines: [`${member.firstName} ${member.name} (${member.email})`, `Référence : ${paymentNumber}`] });
+      notifyTeam({ subject: "Nouvelle demande d'adhésion", lines: [["Membre", `${member.firstName} ${member.name} (${member.email})`], ["Référence", paymentNumber]] });
     }
 
     res.json({

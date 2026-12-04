@@ -9,7 +9,7 @@ const siteUrl = (path) => `${config.frontendUrl.replace(/\/$/, "")}${path}`;
 // Gabarit commun à tous les courriels du site : logo, titre, texte, bouton
 // facultatif (avec son lien en clair dessous, pour les clients qui bloquent les
 // styles), pied de page. `paragraphs` est du HTML : échapper toute valeur saisie.
-export function renderEmail({ heading, firstName, paragraphs, button, footerNote }) {
+export function renderEmail({ heading, firstName, paragraphs, button, footerNote, internal = false }) {
   const p = (html) => `<p style="margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #3b4856;">${html}</p>`;
   return `
   <div style="background: #f5f7fa; padding: 24px 12px; font-family: Arial, Helvetica, sans-serif;">
@@ -34,7 +34,7 @@ export function renderEmail({ heading, firstName, paragraphs, button, footerNote
       <hr style="border: none; border-top: 1px solid #e1e7ee; margin: 24px 0 16px;" />
       <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #6a7684; text-align: center;">
         Association des Économistes et Gestionnaires du Cameroun (AEGC)<br>
-        Une question ? Écrivez à info@aegc-web.org
+        ${internal ? "Message automatique du site" : "Une question ? Écrivez à info@aegc-web.org"}
       </p>
     </div>
   </div>`;
@@ -62,18 +62,21 @@ export async function sendMail({ to, subject, heading, firstName, paragraphs, bu
 }
 
 // Prévient l'équipe (ADMIN_EMAIL, sinon la boîte d'envoi) d'un nouvel événement.
-// `lines` : valeurs saisies par des visiteurs, donc échappées ici. Ne lève jamais.
+// `lines` : textes ou paires [libellé, valeur] saisis par des visiteurs, donc échappés ici.
+// Ne lève jamais.
 export async function notifyTeam({ subject, lines, replyTo }) {
   if (!smtpConfigured || !config.adminEmail) return false;
+  const paragraphs = lines.map((l) =>
+    Array.isArray(l)
+      ? `<strong style="color: #14212e;">${escapeHtml(l[0])} :</strong><br>${escapeHtml(l[1]).replaceAll("\n", "<br>")}`
+      : escapeHtml(l).replaceAll("\n", "<br>"),
+  );
   try {
     await sendEmail({
       to: config.adminEmail,
       subject: `[AEGC] ${subject}`,
       replyTo,
-      html: `<div style="font-family: Arial, sans-serif; max-width: 600px; padding: 24px; color: #333;">
-          ${lines.map((l) => `<p>${escapeHtml(l).replaceAll("\n", "<br>")}</p>`).join("")}
-          <p style="color:#888; font-size: 12px;">Message automatique du site AEGC.</p>
-        </div>`,
+      html: renderEmail({ heading: subject, paragraphs, internal: true }),
     });
     return true;
   } catch (err) {

@@ -115,7 +115,7 @@ router.post("/api/fellowship/calls/:id/applications", authMiddleware, uploadAppl
       ? await sendApplicationReceived({ to: applicant.email, firstName: fields.firstName, callTitle: call.title })
       : false;
 
-    notifyTeam({ subject: "Nouvelle candidature AREF", lines: [`${fields.firstName} ${applicant.name || ""} (${applicant.email})`, `Appel : ${call.title}`] });
+    notifyTeam({ subject: "Nouvelle candidature AREF", lines: [["Candidat", `${fields.firstName} ${applicant.name || ""} (${applicant.email})`], ["Appel", call.title]] });
 
     res.status(201).json({ message: "Candidature enregistrée", emailSent, application: serializeApplication(application) });
   } catch (error) {

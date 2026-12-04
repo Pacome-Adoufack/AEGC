@@ -6,6 +6,14 @@ import { notifyTeam } from "../services/mailer.js";
 
 const router = express.Router();
 
+// Les choix du formulaire sont enregistrés sous forme de clés ; un objet libre reste tel quel.
+const SUBJECT_LABELS = {
+  support: "Demande d'assistance",
+  feedback: "Réactions",
+  "profile-change": "Modifier le profil",
+  "profile-delete": "Supprimer le profil",
+};
+
 // Envoyer un message de contact (PUBLIC)
 router.post("/contact", async (req, res) => {
   try {
@@ -15,7 +23,11 @@ router.post("/contact", async (req, res) => {
     }
     const newContact = new Contact({ email, subject, message });
     await newContact.save();
-    notifyTeam({ subject: `Nouveau message : ${subject}`, replyTo: email, lines: [`De : ${email}`, message] });
+    notifyTeam({
+      subject: "Nouveau message de contact",
+      replyTo: email,
+      lines: [["De", email], ["Objet", SUBJECT_LABELS[subject] || subject], ["Message", message]],
+    });
     res.status(201).json({ message: "Message envoyé avec succès!" });
   } catch (error) {
     console.error(error);

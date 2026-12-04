@@ -76,7 +76,7 @@ router.post("/submissions", authMiddleware, uploadSubmissionPDF, async (req, res
 
     await submission.save();
     notifySubmissionAuthor(submission, "received");
-    notifyTeam({ subject: "Nouvelle soumission", lines: [`Titre : ${articleTitle}`, `Working paper : ${wp.title || workingPaperId}`] });
+    notifyTeam({ subject: "Nouvelle soumission", lines: [["Titre", articleTitle], ["Working paper", wp.title || String(workingPaperId)]] });
     res.status(201).json({ message: "Soumission enregistrée avec succès", submission });
   } catch (error) {
     console.error(error);
