@@ -9,6 +9,7 @@ import GalleryTab from "../admin/GalleryTab";
 import AwardsTab from "../admin/AwardsTab";
 import FellowshipTab from "../admin/FellowshipTab";
 import BoardTab from "../admin/BoardTab";
+import WebinarsTab from "../admin/WebinarsTab";
 import ContactsPanel from "../admin/ContactsPanel";
 import SubscribersPanel from "../admin/SubscribersPanel";
 import ReservationsPanel from "../admin/ReservationsPanel";
@@ -23,6 +24,7 @@ const SECTIONS = [
         id: "publier", label: "Publier", icon: "📢",
         sub: [
             { id: "annonces", label: "Annonces" },
+            { id: "webinaires", label: "Webinaires" },
             { id: "photos", label: "Photos" },
             { id: "prix", label: "Prix" },
             { id: "aref", label: "Bourses AREF" },
@@ -177,6 +179,9 @@ export default function AdminDashboard() {
                                 startCreating={startCreating}
                                 onStartHandled={clearStartCreating}
                             />
+                        )}
+                        {section.id === "publier" && sub.id === "webinaires" && (
+                            <WebinarsTab token={token} setMessage={setMessage} openConfirm={openConfirm} />
                         )}
                         {section.id === "publier" && sub.id === "photos" && (
                             <GalleryTab

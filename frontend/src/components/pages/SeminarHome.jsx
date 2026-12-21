@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import { API_BASE_URL } from "../Url";
 import logo1 from "../../assets/logo1.png";
 import ConfirmDialog from "../common/ConfirmDialog";
+import { activityStart, formatActivityDate } from "../../utils/activityDate";
 
 import { useTranslation } from "react-i18next";
 const SeminarHome = () => {
@@ -111,7 +112,7 @@ const SeminarHome = () => {
   };
 
   const renderActivity = (activity) => {
-    const seminarDate = new Date(activity.date);
+    const seminarDate = activityStart(activity);
     const now = new Date();
     const isPast = seminarDate < now;
     const reservation = reservations.find((r) => {
@@ -132,7 +133,7 @@ const SeminarHome = () => {
           <div className="activity-meta">
             <p className="activity-date">
               <FaCalendarAlt className="icon" />
-              <span>{activity.date}</span>
+              <span>{formatActivityDate(activity.date)}</span>
             </p>
             <div className="divider"></div>
             <p className="activity-timezone">

@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { API_BASE_URL } from "../Url";
 import logo1 from "../../assets/logo1.png";
 import ConfirmDialog from "../common/ConfirmDialog";
+import { activityStart, formatActivityDate } from "../../utils/activityDate";
 import { useTranslation } from "react-i18next";
 
 // onAvailabilityChange(bool) : prévient la page hôte s'il y a des séminaires à
@@ -95,7 +96,7 @@ const Seminar = ({ onAvailabilityChange }) => {
 
   // Ne montrer que les activités pas encore disparues (< 7 jours après l'événement)
   const visibleActivities = activities.filter((activity) => {
-    const oneWeekAfter = new Date(new Date(activity.date).getTime() + 7 * 24 * 60 * 60 * 1000);
+    const oneWeekAfter = new Date(activityStart(activity).getTime() + 7 * 24 * 60 * 60 * 1000);
     return now <= oneWeekAfter;
   });
 
@@ -122,7 +123,7 @@ const Seminar = ({ onAvailabilityChange }) => {
                 <p className="no-seminar-msg">{t("seminars.noUpcoming")}</p>
               ) : (
                 visibleActivities.map((activity) => {
-                  const seminarDate = new Date(activity.date);
+                  const seminarDate = activityStart(activity);
                   const oneWeekAfter = new Date(seminarDate.getTime() + 7 * 24 * 60 * 60 * 1000);
                   const isPast = seminarDate < now;
 
@@ -135,7 +136,7 @@ const Seminar = ({ onAvailabilityChange }) => {
                     <div key={activity._id} className="activity-card">
                       <div className="countdown-container">
                         <p className="countdown">
-                          ⏳ {t("seminars.startsIn")} <span>{getCountdown(activity.date)}</span>
+                          ⏳ {t("seminars.startsIn")} <span>{getCountdown(seminarDate)}</span>
                         </p>
                         <img src={logo1} alt={t("seminars.logoAlt")} className="logo1" />
                         <p className="countdown-small">
@@ -150,7 +151,7 @@ const Seminar = ({ onAvailabilityChange }) => {
                         <div className="activity-meta">
                           <p className="activity-date">
                             <FaCalendarAlt className="icon" />
-                            <span>{activity.date}</span>
+                            <span>{formatActivityDate(activity.date)}</span>
                           </p>
                           <div className="divider"></div>
                           <p className="activity-timezone">🕑 {t("seminars.paris")} {activity.timeParis}</p>

@@ -4,6 +4,7 @@ import { FaCalendarAlt, FaMapMarkerAlt } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {API_BASE_URL} from "../Url"
+import { formatActivityDate } from "../../utils/activityDate";
 
 const Activity = () => {
   const { t } = useTranslation();
@@ -104,7 +105,7 @@ const Activity = () => {
                   <p>{activity.description}</p>
                   <p className="activity-date">
                     <FaCalendarAlt className="icon" />
-                    <span>{new Date(activity.date).toLocaleDateString()}</span>
+                    <span>{formatActivityDate(activity.date)}</span>
                   </p>
                   <p className="activity-location">
                     <FaMapMarkerAlt className="icon" />
