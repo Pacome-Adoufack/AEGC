@@ -318,66 +318,17 @@
 .seminar-sidebar-inner .meeting-content   { padding: 0.75rem; max-width: none; }
 .seminar-sidebar-inner .meeting-content h1 { display: none; }
 .seminar-sidebar-inner .seminar-error      { margin: 0.5rem 0.75rem; }
-.seminar-sidebar-inner .scroll-controls    { flex-direction: column; gap: 0; }
-.seminar-sidebar-inner .arrow-button       { display: none; }
+.seminar-sidebar-inner .activity-list { gap: 0.6rem; }
 
-.seminar-sidebar-inner .activity-scroll-container {
-  flex-direction: column;
-  overflow: visible;
-  padding: 0;
-  width: 100%;
-  gap: 0.6rem;
-}
-
-/* Carte compacte */
-.seminar-sidebar-inner .activity-card {
-  min-width: unset;
-  max-width: 100%;
-  width: 100%;
-  border-radius: 10px;
-}
-
-/* Countdown : uniquement "Début dans", sans logo ni "disparaît dans" */
-.seminar-sidebar-inner .countdown-container {
-  padding: 8px 12px;
-  gap: 0.5rem;
-  justify-content: flex-start;
-}
-.seminar-sidebar-inner .logo1            { display: none; }
-.seminar-sidebar-inner .countdown-small  { display: none; }
-
-/* Contenu de la carte */
-.seminar-sidebar-inner .activity-card-content { padding: 0.75rem 1rem; }
-.seminar-sidebar-inner .activity-card h2      { font-size: 0.95rem; margin-bottom: 0.25rem; }
-
-/* Cacher description, modérateurs, intervenants */
-.seminar-sidebar-inner .activity-card-content > p { display: none; }
-.seminar-sidebar-inner .activity-info            { display: none; }
-
-/* Méta : date + fuseaux, compact */
-.seminar-sidebar-inner .activity-meta {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 6px 8px;
-  margin-bottom: 0.5rem;
-}
-.seminar-sidebar-inner .divider          { display: none; }
-.seminar-sidebar-inner .activity-timezone { font-size: 0.78rem; }
-.seminar-sidebar-inner .activity-date    { font-size: 0.78rem; }
-
-/* Bouton action */
-.seminar-sidebar-inner .card-actions  { margin-top: 0.5rem; justify-content: flex-start; }
-.seminar-sidebar-inner .reserve-button { padding: 0.45rem 1rem; font-size: 0.82rem; }
-.seminar-sidebar-inner .delete-button  { padding: 0.45rem 0.8rem; font-size: 0.82rem; }
-
-/* Message vide */
-.seminar-sidebar-inner .no-seminar-msg {
-  padding: 2rem 1rem;
-  text-align: center;
-  color: #94a3b8;
-  font-size: 0.9rem;
-}
+/* Carte compacte, sans description ni intervenants */
+.seminar-sidebar-inner .activity-card { padding: 0.75rem 1rem; }
+.seminar-sidebar-inner .activity-card h2 { font-size: 0.95rem; margin: 0.25rem 0; }
+.seminar-sidebar-inner .activity-description,
+.seminar-sidebar-inner .activity-info { display: none; }
+.seminar-sidebar-inner .activity-meta { flex-direction: column; gap: 2px; font-size: 0.78rem; }
+.seminar-sidebar-inner .card-actions { margin-top: 0.5rem; }
+.seminar-sidebar-inner .reserve-button,
+.seminar-sidebar-inner .delete-button { padding: 0.45rem 0.9rem; font-size: 0.82rem; }
 
 /* ===== En-tête de section ===== */
 .section-header {
