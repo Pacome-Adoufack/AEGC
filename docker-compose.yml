@@ -46,6 +46,7 @@
     nginx-proxy:
       image: jwilder/nginx-proxy:latest
       container_name: nginx-proxy
+      restart: always
       ports:
         - "80:80"
         - "443:443"
@@ -61,6 +62,7 @@
     acme-companion:
       image: nginxproxy/acme-companion
       container_name: acme-companion
+      restart: always
       volumes:
         - /var/run/docker.sock:/var/run/docker.sock:ro
         - /home/user00adm/proxy/certs:/etc/nginx/certs
